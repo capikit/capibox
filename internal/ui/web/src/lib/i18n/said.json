@@ -1,0 +1,214 @@
+{
+  "an invite lasts from 1 to 30 days": [
+    "Um convite vale de 1 a 30 dias",
+    "Una invitación vale de 1 a 30 días"
+  ],
+  "another account has this e-mail": [
+    "Já existe uma conta com este e-mail",
+    "Ya existe una cuenta con este correo"
+  ],
+  "choose admin, editor or viewer": [
+    "Escolha administrador, editor ou leitor",
+    "Elige administrador, editor o lector"
+  ],
+  "container {1} does not run: {2}": [
+    "O contêiner {1} não está rodando: {2}",
+    "El contenedor {1} no está funcionando: {2}"
+  ],
+  "container {1} ended by itself: restart it to run it again": [
+    "O contêiner {1} terminou sozinho: reinicie-o para rodar de novo",
+    "El contenedor {1} terminó solo: reinícialo para que funcione otra vez"
+  ],
+  "container {1} has 0 copies: edit copies to run it": [
+    "O contêiner {1} tem 0 cópias: edite as cópias para ele rodar",
+    "El contenedor {1} tiene 0 copias: edita las copias para que funcione"
+  ],
+  "container {1} is not ready: {2}": [
+    "O contêiner {1} não está pronto: {2}",
+    "El contenedor {1} no está listo: {2}"
+  ],
+  "container {1} is paused: resume it first": [
+    "O contêiner {1} está pausado: retome-o antes",
+    "El contenedor {1} está en pausa: reanúdalo antes"
+  ],
+  "container {1} is still starting: try again in a moment": [
+    "O contêiner {1} ainda está iniciando: tente de novo daqui a pouco",
+    "El contenedor {1} todavía está iniciando: inténtalo de nuevo en un momento"
+  ],
+  "container {1} is turned off: start it first": [
+    "O contêiner {1} está desligado: ligue-o antes",
+    "El contenedor {1} está apagado: enciéndelo antes"
+  ],
+  "give the workspace's exact name to delete it": [
+    "Para excluir, escreva o nome exato do workspace",
+    "Para eliminarlo, escribe el nombre exacto del espacio de trabajo"
+  ],
+  "invalid e-mail address": [
+    "E-mail inválido",
+    "Correo no válido"
+  ],
+  "no user with this e-mail; ask an administrator to create the account first": [
+    "Ninguém neste servidor tem este e-mail. Peça antes a um administrador para criar a conta",
+    "Nadie en este servidor tiene este correo. Pide antes a un administrador que cree la cuenta"
+  ],
+  "none is what something in no project says; choose another name": [
+    "none é o que se escreve para algo sem projeto. Escolha outro nome",
+    "none es lo que se escribe para algo sin proyecto. Elige otro nombre"
+  ],
+  "not allowed": [
+    "Você não tem permissão para isto",
+    "No tienes permiso para esto"
+  ],
+  "not found": [
+    "Isto não existe mais",
+    "Esto ya no existe"
+  ],
+  "only a person signed in to the panel can make or unmake an administrator": [
+    "Só alguém que entrou no painel pode tornar outra pessoa administradora ou tirar esse papel dela",
+    "Solo alguien que inició sesión en el panel puede nombrar administradora a otra persona o quitarle ese rol"
+  ],
+  "only an admin of the workspace can become its owner; make this person an admin first": [
+    "Só um administrador do workspace pode virar dono dele. Dê antes esse papel a esta pessoa",
+    "Solo un administrador del espacio de trabajo puede pasar a ser su propietario. Dale antes ese rol a esta persona"
+  ],
+  "only an admin or the owner of the workspace can do this": [
+    "Só um administrador ou o dono do workspace pode fazer isto",
+    "Solo un administrador o el propietario del espacio de trabajo puede hacer esto"
+  ],
+  "only the owner of the workspace can do this": [
+    "Só o dono do workspace pode fazer isto",
+    "Solo el propietario del espacio de trabajo puede hacer esto"
+  ],
+  "part of {1} is a file, not a folder": [
+    "Parte de {1} é um arquivo, não uma pasta",
+    "Parte de {1} es un archivo, no una carpeta"
+  ],
+  "password must have at least 8 characters": [
+    "A senha precisa ter pelo menos 8 caracteres",
+    "La contraseña debe tener al menos 8 caracteres"
+  ],
+  "password must have at most 256 bytes": [
+    "A senha é longa demais",
+    "La contraseña es demasiado larga"
+  ],
+  "say who the invite is for (up to 200 characters)": [
+    "Diga para quem é o convite (até 200 caracteres)",
+    "Di para quién es la invitación (hasta 200 caracteres)"
+  ],
+  "setup was already completed; sign in instead": [
+    "A configuração inicial já foi feita. Entre com a sua conta",
+    "La configuración inicial ya se hizo. Inicia sesión con tu cuenta"
+  ],
+  "sign in to continue": [
+    "Entre na sua conta para continuar",
+    "Inicia sesión para continuar"
+  ],
+  "something went wrong; check the server logs": [
+    "Algo deu errado. Veja os logs do servidor",
+    "Algo salió mal. Revisa los registros del servidor"
+  ],
+  "the disk of the server is full": [
+    "O disco do servidor está cheio",
+    "El disco del servidor está lleno"
+  ],
+  "the system workspace belongs to the server and stays as it is": [
+    "O workspace do sistema é do servidor e fica como está",
+    "El espacio del sistema es del servidor y se queda como está"
+  ],
+  "the system workspace has no members: every administrator of the server manages it": [
+    "O workspace do sistema não tem membros: todos os administradores do servidor cuidam dele",
+    "El espacio del sistema no tiene miembros: lo gestionan todos los administradores del servidor"
+  ],
+  "the workspace has a project with this name already": [
+    "O workspace já tem um projeto com este nome",
+    "El espacio de trabajo ya tiene un proyecto con este nombre"
+  ],
+  "there is no container {1} in this workspace: another may have taken its place": [
+    "Não há contêiner {1} neste workspace. Outro pode ter tomado o lugar dele",
+    "No hay un contenedor {1} en este espacio de trabajo. Otro puede haber tomado su lugar"
+  ],
+  "this account is disabled, so it cannot own a workspace": [
+    "Esta conta está desativada, por isso não pode ser dona de um workspace",
+    "Esta cuenta está desactivada, por eso no puede ser propietaria de un espacio de trabajo"
+  ],
+  "this account was disabled; ask an administrator of this server": [
+    "Esta conta foi desativada. Fale com um administrador deste servidor",
+    "Esta cuenta fue desactivada. Habla con un administrador de este servidor"
+  ],
+  "this invite is no longer valid; ask for a new one": [
+    "Este convite não vale mais. Peça outro",
+    "Esta invitación ya no es válida. Pide otra"
+  ],
+  "this is the only administrator who can sign in; make another one first": [
+    "Este é o único administrador que consegue entrar. Escolha outro antes",
+    "Este es el único administrador que puede iniciar sesión. Nombra otro antes"
+  ],
+  "this person owns the workspace; their role changes, and they can be removed, once the owner passes it on to an admin": [
+    "Esta pessoa é dona do workspace. O papel dela só muda, e ela só pode sair, depois de passar o workspace a um administrador",
+    "Esta persona es propietaria del espacio de trabajo. Su rol solo cambia, y solo puede salir, después de ceder el espacio a un administrador"
+  ],
+  "too long": [
+    "O texto é longo demais",
+    "El texto es demasiado largo"
+  ],
+  "too many attempts; wait a minute": [
+    "Muitas tentativas. Espere um minuto",
+    "Demasiados intentos. Espera un minuto"
+  ],
+  "too many password attempts; wait a minute and try again": [
+    "Muitas tentativas de senha. Espere um minuto e tente de novo",
+    "Demasiados intentos de contraseña. Espera un minuto e inténtalo de nuevo"
+  ],
+  "too many sign-in attempts; wait a minute and try again": [
+    "Muitas tentativas de entrar. Espere um minuto e tente de novo",
+    "Demasiados intentos de iniciar sesión. Espera un minuto e inténtalo de nuevo"
+  ],
+  "unknown project": [
+    "Este projeto não existe mais",
+    "Este proyecto ya no existe"
+  ],
+  "workspace not found": [
+    "Este workspace não existe ou você não participa dele",
+    "Este espacio de trabajo no existe o no participas en él"
+  ],
+  "wrong e-mail or password": [
+    "E-mail ou senha incorretos",
+    "Correo o contraseña incorrectos"
+  ],
+  "wrong password": [
+    "Senha atual incorreta",
+    "Contraseña actual incorrecta"
+  ],
+  "you cannot disable your own account": [
+    "Você não pode desativar a sua própria conta",
+    "No puedes desactivar tu propia cuenta"
+  ],
+  "you cannot take your own administrator role; ask another administrator": [
+    "Você não pode tirar o seu próprio papel de administrador. Peça a outro administrador",
+    "No puedes quitarte tu propio rol de administrador. Pídeselo a otro administrador"
+  ],
+  "you own this workspace: pass it on to one of its admins first, or delete it": [
+    "Você é dono deste workspace. Passe-o antes a um dos administradores, ou exclua-o",
+    "Eres propietario de este espacio de trabajo. Cédelo antes a uno de sus administradores, o elimínalo"
+  ],
+  "your role in this workspace only looks; an editor, an admin or the owner can do this": [
+    "O seu papel neste workspace só permite ver. Um editor, um administrador ou o dono pode fazer isto",
+    "Tu rol en este espacio de trabajo solo permite ver. Un editor, un administrador o el propietario puede hacer esto"
+  ],
+  "{1} belongs to the user of a program, and capibox may not read or change it: go through {2}, with capibox container cp or its terminal": [
+    "{1} pertence ao usuário de um programa, e o capibox não pode ler nem mudar: passe por {2}, com capibox container cp ou o terminal",
+    "{1} pertenece al usuario de un programa, y capibox no puede leerlo ni cambiarlo: pasa por {2}, con capibox container cp o la terminal"
+  ],
+  "{1} did not answer within {2}": [
+    "{1} não respondeu em {2}",
+    "{1} no respondió en {2}"
+  ],
+  "{1} is a link that leads out of the volume": [
+    "{1} é um link que leva para fora do volume",
+    "{1} es un enlace que lleva fuera del volumen"
+  ],
+  "{1} is too long for the name of a file": [
+    "{1} é longo demais para o nome de um arquivo",
+    "{1} es demasiado largo para el nombre de un archivo"
+  ]
+}

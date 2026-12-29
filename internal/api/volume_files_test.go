@@ -1,0 +1,202 @@
+package api
+
+import (
+	"context"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/capikit/capibox/internal/container"
+	"github.com/capikit/capibox/internal/domain"
+)
+
+// folderVolumes keeps volumes as folders, like the built-in engine.
+type folderVolumes struct {
+	container.Engine
+	dir string
+}
+
+func (e folderVolumes) OpenVolumeRoot(name string, create bool) (*os.Root, error) {
+	if name == "" || strings.ContainsAny(name, `/\`) || strings.HasPrefix(name, ".") {
+		return nil, container.ErrNotFound
+	}
+	p := filepath.Join(e.dir, name)
+	if create {
+		if err := os.MkdirAll(p, 0o700); err != nil {
+			return nil, err
+		}
+	} else if _, err := os.Stat(p); err != nil {
+		return nil, container.ErrNotFound
+	}
+	return os.OpenRoot(p)
+}
+
+type noVolumeFiles struct{ container.Engine }
+
+func doReq(t *testing.T, method, u, token string, body io.Reader) (int, string, http.Header) {
+	t.Helper()
+	req, err := http.NewRequest(method, u, body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer res.Body.Close()
+	b, _ := io.ReadAll(res.Body)
+	return res.StatusCode, string(b), res.Header
+}
+
+func TestVolumeFilesAPI(t *testing.T) {
+	f := newServer(t)
+	ctx := context.Background()
+	dir := t.TempDir()
+	f.api.Infra.Engine = folderVolumes{dir: dir}
+	f.api.Infra.VolumeUploadMax = 16
+	cliOK(t, "volume", "create", "assets")
+
+	viewer := &domain.User{Email: "viewer@example.com", Name: "Viewer"}
+	if err := f.st.CreateUser(ctx, viewer); err != nil {
+		t.Fatal(err)
+	}
+	f.st.UpsertMember(ctx, f.ws, viewer.ID, domain.RoleViewer)
+	asViewer := f.key(t, viewer.ID, "viewer")
+	asAdmin := os.Getenv("CAPIBOX_TOKEN")
+	base := f.server + "/api/v1/workspaces/" + f.ws + "/volumes/assets/files"
+	q := func(p string) string { return "?path=" + url.QueryEscape(p) }
+
+	// A viewer may not upload; an editor may.
+	if code, _, _ := doReq(t, "PUT", base+"/content"+q("chars/hero.yaml"), asViewer, strings.NewReader("name: hero")); code != http.StatusForbidden {
+		t.Fatalf("viewer upload: %d", code)
+	}
+	code, body, _ := doReq(t, "PUT", base+"/content"+q("chars/hero.yaml"), asAdmin, strings.NewReader("name: hero"))
+	if code != http.StatusOK || !strings.Contains(body, `"size":10`) {
+		t.Fatalf("upload: %d %s", code, body)
+	}
+	// A viewer lists and downloads.
+	code, body, _ = doReq(t, "GET", base+q("chars"), asViewer, nil)
+	if code != http.StatusOK || !strings.Contains(body, `"name":"hero.yaml"`) || !strings.Contains(body, `"dir":false`) {
+		t.Fatalf("list: %d %s", code, body)
+	}
+	code, body, h := doReq(t, "GET", base+"/content"+q("chars/hero.yaml"), asViewer, nil)
+	if code != http.StatusOK || body != "name: hero" || !strings.Contains(h.Get("Content-Disposition"), `attachment; filename=hero.yaml`) ||
+		h.Get("Content-Type") != "application/octet-stream" {
+		t.Fatalf("download: %d %q %v", code, body, h)
+	}
+	// Paths stay in the volume.
+	for _, p := range []string{"../x", "/../x", "a/../../x"} {
+		if code, _, _ := doReq(t, "PUT", base+"/content"+q(p), asAdmin, strings.NewReader("x")); code != http.StatusBadRequest {
+			t.Errorf("upload %q: %d", p, code)
+		}
+		if code, _, _ := doReq(t, "GET", base+"/content"+q(p), asAdmin, nil); code != http.StatusBadRequest {
+			t.Errorf("download %q: %d", p, code)
+		}
+	}
+	// The size limit.
+	if code, _, _ := doReq(t, "PUT", base+"/content"+q("big.bin"), asAdmin, strings.NewReader(strings.Repeat("x", 17))); code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("too large: %d", code)
+	}
+	// Deleting: viewers may not; a folder needs recursive.
+	if code, _, _ := doReq(t, "DELETE", base+q("chars/hero.yaml"), asViewer, nil); code != http.StatusForbidden {
+		t.Fatalf("viewer delete: %d", code)
+	}
+	if code, _, _ := doReq(t, "DELETE", base+q("chars"), asAdmin, nil); code != http.StatusBadRequest {
+		t.Fatalf("folder without recursive: %d", code)
+	}
+	if code, _, _ := doReq(t, "DELETE", base+q("chars")+"&recursive=true", asAdmin, nil); code != http.StatusNoContent {
+		t.Fatalf("recursive delete: %d", code)
+	}
+	if code, _, _ := doReq(t, "GET", base+"/content"+q("chars/hero.yaml"), asAdmin, nil); code != http.StatusNotFound {
+		t.Fatalf("after delete: %d", code)
+	}
+	// Writes and deletes are audited.
+	evs, err := f.st.ListAudit(ctx, domain.AuditQuery{WorkspaceID: f.ws, ActionPrefix: "infra.volume.file."})
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for _, e := range evs {
+		seen[e.Action] = true
+	}
+	if !seen["infra.volume.file.write"] || !seen["infra.volume.file.delete"] {
+		t.Fatalf("audit: %+v", evs)
+	}
+	// Docker volumes are not reachable yet.
+	f.api.Infra.Engine = noVolumeFiles{}
+	if code, body, _ := doReq(t, "GET", base, asAdmin, nil); code != http.StatusNotImplemented || !strings.Contains(body, "Docker volumes") {
+		t.Fatalf("docker: %d %s", code, body)
+	}
+	write := strings.NewReader(`{"args": {"path": "a.txt", "content": "x"}}`)
+	if code, body, _ := doReq(t, "POST", f.server+"/api/v1/workspaces/"+f.ws+"/infra/volume/assets/actions/write", asAdmin, write); code != http.StatusNotImplemented || !strings.Contains(body, "Docker volumes") {
+		t.Fatalf("docker, through the resource's action: %d %s", code, body)
+	}
+}
+
+// capibox volume cp and volume file do what the API does.
+func TestVolumeFilesCLI(t *testing.T) {
+	f := newServer(t)
+	f.api.Infra.Engine = folderVolumes{dir: t.TempDir()}
+	t.Setenv("CAPIBOX_WORKSPACE", f.ws)
+	local := t.TempDir()
+	os.MkdirAll(filepath.Join(local, "pack", "sfx"), 0o755)
+	os.WriteFile(filepath.Join(local, "pack", "bg.png"), []byte("PNG"), 0o644)
+	os.WriteFile(filepath.Join(local, "pack", "sfx", "boom.wav"), []byte("WAV"), 0o644)
+	os.WriteFile(filepath.Join(local, "hero.yaml"), []byte("name: hero"), 0o644)
+
+	// Copying in makes the volume, and says so; the second time it is there.
+	if out := capiOK(t, "volume", "cp", filepath.Join(local, "hero.yaml"), "assets:chars/hero.yaml"); !strings.Contains(out, "volume/assets created") {
+		t.Fatalf("the volume made: %s", out)
+	}
+	if out := capiOK(t, "volume", "cp", filepath.Join(local, "pack"), "assets:"); strings.Contains(out, "created") {
+		t.Fatalf("made again: %s", out)
+	}
+	// Copying out of what is not there says what is missing.
+	capiFails(t, "there is no volume nope", "volume", "cp", "nope:x.txt", local)
+	capiFails(t, "there is no volume nope", "volume", "cp", "nope:", local)
+	capiFails(t, "there is no chars/none.yaml in the volume assets", "volume", "cp", "assets:chars/none.yaml", local)
+	if out := capiOK(t, "volume", "show", "assets"); !strings.Contains(out, "assets") {
+		t.Fatalf("show: %s", out)
+	}
+	if out := capiOK(t, "volume", "file", "list", "assets"); !strings.Contains(out, "chars") || !strings.Contains(out, "pack") {
+		t.Fatalf("files:\n%s", out)
+	}
+	if out := capiOK(t, "volume", "file", "list", "assets", "pack/sfx"); !strings.Contains(out, "boom.wav") {
+		t.Fatalf("files sfx:\n%s", out)
+	}
+	if out := capiOK(t, "volume", "file", "list", "assets", "/pack/sfx"); !strings.Contains(out, "boom.wav") {
+		t.Fatalf("files of /pack/sfx:\n%s", out)
+	}
+	if out := capiOK(t, "volume", "file", "show", "assets", "pack/sfx/boom.wav"); out != "WAV" {
+		t.Fatalf("read: %q", out)
+	}
+	capiOK(t, "volume", "file", "write", "assets", "notes.txt", "--content", "hello")
+	// Download a folder into an existing one, and a file to a new name.
+	back := t.TempDir()
+	capiOK(t, "volume", "cp", "assets:pack", back)
+	if b, _ := os.ReadFile(filepath.Join(back, "pack", "sfx", "boom.wav")); string(b) != "WAV" {
+		t.Fatalf("downloaded %q", b)
+	}
+	capiOK(t, "volume", "cp", "assets:/chars/hero.yaml", filepath.Join(back, "h.yaml"))
+	if b, _ := os.ReadFile(filepath.Join(back, "h.yaml")); string(b) != "name: hero" {
+		t.Fatalf("downloaded %q", b)
+	}
+	capiFails(t, "", "volume", "cp", local, back)
+	capiFails(t, "", "volume", "file", "delete", "assets", "pack")          // it asks first
+	capiFails(t, "", "volume", "file", "delete", "assets", "pack", "--yes") // a folder with files in it
+	capiOK(t, "volume", "file", "delete", "assets", "pack", "--recursive", "--yes")
+	capiOK(t, "volume", "file", "write", "assets", "notes.txt", "--content", "hello")
+	if out := capiOK(t, "volume", "file", "show", "assets", "notes.txt"); !strings.Contains(out, "hello") {
+		t.Errorf("show: %s", out)
+	}
+	capiOK(t, "volume", "file", "rm", "assets", "notes.txt", "--dry-run")
+	capiOK(t, "volume", "file", "rm", "assets", "chars/hero.yaml", "--yes")
+	if out := capiOK(t, "volume", "file", "list", "assets", "-o", "json"); !strings.Contains(out, `"chars"`) || strings.Contains(out, "pack") {
+		t.Fatalf("after remove:\n%s", out)
+	}
+}

@@ -1,0 +1,341 @@
+package supply
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path"
+	"slices"
+	"sort"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/capikit/capibox/internal/container"
+	"github.com/capikit/capibox/internal/domain"
+)
+
+// Files of a workspace's volumes, put in and taken out by people (the API,
+// capibox volume cp, the panel) instead of only by the containers and jobs
+// that mount them. Every path goes through an
+// os.Root opened on the volume, so neither "..", an absolute path nor a link
+// a container left there reaches anything outside it.
+
+// DefaultVolumeUploadMax is the largest file one upload may write when the
+// server sets no limit (containers.volume_upload_max_mb).
+const DefaultVolumeUploadMax int64 = 512 << 20
+
+// DefaultBuildContextMax caps an uploaded build context when the server sets
+// no limit (containers.build_context_max_mb).
+const DefaultBuildContextMax int64 = 1 << 30
+
+// BuildContextLimit is the most an uploaded build context may weigh, sent
+// and once unpacked.
+func (d *Desk) BuildContextLimit() int64 {
+	if d.contextMax > 0 {
+		return d.contextMax
+	}
+	return DefaultBuildContextMax
+}
+
+// ErrVolumeFilesUnsupported means the server's container engine keeps its
+// volumes where capibox cannot reach their files (Docker).
+var ErrVolumeFilesUnsupported = errors.New("files in volumes are not supported for Docker volumes yet: they need capibox's built-in container engine")
+
+// ErrVolumeFileTooLarge means an upload went past the size limit.
+var ErrVolumeFileTooLarge = errors.New("the file is larger than the upload limit")
+
+// VolumeEntry is a file or folder in a volume.
+type VolumeEntry struct {
+	Name    string    `json:"name"`
+	Dir     bool      `json:"dir"`
+	Size    int64     `json:"size"`
+	ModTime time.Time `json:"modTime"`
+}
+
+// VolumeUploadLimit is the largest file one upload may write.
+func (d *Desk) VolumeUploadLimit() int64 {
+	if d.uploadMax > 0 {
+		return d.uploadMax
+	}
+	return DefaultVolumeUploadMax
+}
+
+// CleanVolumePath checks a path inside a volume and returns it relative to
+// the volume's root ("." is the root itself, allowed only when root is
+// true). "/" is the volume's root, as a program that mounts it sees it; ".."
+// is refused rather than resolved.
+func CleanVolumePath(p string, root bool) (string, error) {
+	p = strings.TrimSpace(p)
+	if strings.ContainsRune(p, 0) {
+		return "", domain.Invalid("path", "the path holds a NUL character")
+	}
+	p = strings.TrimLeft(p, "/")
+	if slices.Contains(strings.Split(p, "/"), "..") {
+		return "", domain.Invalid("path", `".." is not allowed in a path`)
+	}
+	c := path.Clean(p)
+	if p == "" {
+		c = "."
+	}
+	if c == "." && !root {
+		return "", domain.Invalid("path", "set the path of a file in the volume")
+	}
+	return c, nil
+}
+
+// volumeRoot opens a volume of the workspace (by name); a volume the
+// workspace has not got is not found. create makes its folder when no
+// container made it yet.
+func (d *Desk) volumeRoot(ctx context.Context, ws, name string, create bool) (*os.Root, error) {
+	if d.engine == nil {
+		return nil, fmt.Errorf("%w: containers are not available on this server", domain.ErrInvalid)
+	}
+	vr, ok := d.engine.(container.VolumeRoots)
+	if !ok {
+		return nil, ErrVolumeFilesUnsupported
+	}
+	res, err := d.records.Row(ctx, ws, "volume", name)
+	if err != nil {
+		return nil, err
+	}
+	r, err := vr.OpenVolumeRoot(res.Ref, create)
+	if errors.Is(err, container.ErrNotFound) {
+		return nil, domain.ErrNotFound
+	}
+	if err != nil && create {
+		return nil, domain.Invalid("volume", err.Error())
+	}
+	return r, err
+}
+
+// VolumeRoot opens a volume of the workspace to read what is in it: nothing
+// opened through it is outside the volume, wherever a link leads. The
+// caller closes it.
+func (d *Desk) VolumeRoot(ctx context.Context, ws, volume string) (*os.Root, error) {
+	return d.volumeRoot(ctx, ws, volume, false)
+}
+
+// fileError says what is wrong with a path of a volume in words that people
+// can act on. Any other error goes on as it is, for the server's log.
+func (d *Desk) fileError(ctx context.Context, ws, volume, rel string, err error) error {
+	say := func(format string, args ...any) error {
+		return domain.Invalid("path", fmt.Sprintf(format, append([]any{rel}, args...)...))
+	}
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, fs.ErrNotExist):
+		return domain.ErrNotFound
+	case errors.Is(err, fs.ErrPermission):
+		// Without root, a server cannot touch what the users of a container
+		// made: the container can.
+		return say("%q belongs to the user of a program, and capibox may not read or change it: go through %s, with capibox container cp or its terminal", d.userOf(ctx, ws, volume))
+	case errors.Is(err, syscall.ENOTDIR), errors.Is(err, fs.ErrExist):
+		return say("part of %q is a file, not a folder")
+	case errors.Is(err, syscall.ENAMETOOLONG):
+		return say("%q is too long for the name of a file")
+	case errors.Is(err, syscall.ELOOP), strings.Contains(err.Error(), "path escapes from parent"):
+		return say("%q is a link that leads out of the volume")
+	case errors.Is(err, syscall.ENOSPC), errors.Is(err, syscall.EDQUOT):
+		return fmt.Errorf("%w: the disk of the server is full", domain.ErrConflict)
+	}
+	return err
+}
+
+// userOf is who mounts a volume, as people name it.
+func (d *Desk) userOf(ctx context.Context, ws, volume string) string {
+	if r, err := d.records.Row(ctx, ws, "volume", volume); err == nil {
+		used, _ := d.users.MountingVolumes(ctx, ws)
+		for _, who := range used[r.Ref] {
+			if strings.HasPrefix(who, "container/") {
+				return who
+			}
+		}
+	}
+	return "a container that uses this volume"
+}
+
+// ListVolumeFiles lists a folder of a volume: folders first, then files,
+// each by name. A volume the workspace owns but no container made yet is
+// empty.
+func (d *Desk) ListVolumeFiles(ctx context.Context, ws, volume, dir string) ([]VolumeEntry, error) {
+	rel, err := CleanVolumePath(dir, true)
+	if err != nil {
+		return nil, err
+	}
+	root, err := d.volumeRoot(ctx, ws, volume, false)
+	if errors.Is(err, domain.ErrNotFound) && rel == "." {
+		if _, e := d.records.Row(ctx, ws, "volume", volume); e == nil {
+			return []VolumeEntry{}, nil
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer root.Close()
+	f, err := root.Open(rel)
+	if err != nil {
+		return nil, d.fileError(ctx, ws, volume, rel, err)
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !fi.IsDir() {
+		return nil, domain.Invalid("path", rel+" is a file, not a folder")
+	}
+	des, err := f.ReadDir(-1)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]VolumeEntry, 0, len(des))
+	for _, d := range des {
+		e := VolumeEntry{Name: d.Name(), Dir: d.IsDir()}
+		if info, err := d.Info(); err == nil {
+			e.ModTime = info.ModTime().UTC()
+			if !e.Dir {
+				e.Size = info.Size()
+			}
+		}
+		out = append(out, e)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Dir != out[j].Dir {
+			return out[i].Dir
+		}
+		return out[i].Name < out[j].Name
+	})
+	return out, nil
+}
+
+// OpenVolumeFile opens a regular file of a volume for reading; the caller
+// closes it.
+func (d *Desk) OpenVolumeFile(ctx context.Context, ws, volume, p string) (*os.File, fs.FileInfo, error) {
+	rel, err := CleanVolumePath(p, false)
+	if err != nil {
+		return nil, nil, err
+	}
+	root, err := d.volumeRoot(ctx, ws, volume, false)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer root.Close() // an open file outlives its root
+	// Look before opening: opening a FIFO (or a device) blocks until someone
+	// writes to it. O_NONBLOCK covers a swap between the look and the open;
+	// the Stat below refuses what is not a regular file anyway.
+	if fi, err := root.Stat(rel); err != nil {
+		return nil, nil, d.fileError(ctx, ws, volume, rel, err)
+	} else if !fi.Mode().IsRegular() {
+		return nil, nil, domain.Invalid("path", rel+" is not a file")
+	}
+	f, err := root.OpenFile(rel, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		return nil, nil, d.fileError(ctx, ws, volume, rel, err)
+	}
+	fi, err := f.Stat()
+	if err != nil {
+		f.Close()
+		return nil, nil, err
+	}
+	if !fi.Mode().IsRegular() {
+		f.Close()
+		return nil, nil, domain.Invalid("path", rel+" is not a file")
+	}
+	return f, fi, nil
+}
+
+// WriteVolumeFile saves body at a path of a volume, making the volume and
+// the missing folders on the way. The file is written aside and renamed
+// into place, so a failed or too large upload leaves the old one intact.
+// It returns the bytes written.
+func (d *Desk) WriteVolumeFile(ctx context.Context, ws, volume, p string, body io.Reader) (int64, error) {
+	rel, err := CleanVolumePath(p, false)
+	if err != nil {
+		return 0, err
+	}
+	root, err := d.volumeRoot(ctx, ws, volume, true)
+	if err != nil {
+		return 0, err
+	}
+	defer root.Close()
+	if fi, err := root.Lstat(rel); err == nil && fi.IsDir() {
+		return 0, domain.Invalid("path", rel+" is a folder")
+	}
+	dir := path.Dir(rel)
+	if err := root.MkdirAll(dir, 0o755); err != nil {
+		return 0, d.fileError(ctx, ws, volume, dir, err)
+	}
+	var suffix [6]byte
+	_, _ = rand.Read(suffix[:])
+	tmp := path.Join(dir, ".upload-"+hex.EncodeToString(suffix[:]))
+	f, err := root.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return 0, d.fileError(ctx, ws, volume, folderName(dir), err)
+	}
+	limit := d.VolumeUploadLimit()
+	room, err := d.volumeRoom(ctx, ws, volume)
+	if err != nil {
+		f.Close()
+		_ = root.Remove(tmp)
+		return 0, err
+	}
+	n, err := io.Copy(f, io.LimitReader(body, min(limit, room)+1))
+	if cerr := f.Close(); err == nil {
+		err = cerr
+	}
+	if err == nil && n > limit {
+		err = ErrVolumeFileTooLarge
+	}
+	if err == nil && n > room {
+		err = domain.Invalid("file", fmt.Sprintf("it does not fit: the volume has room for %d MB more", room>>20))
+	}
+	if err == nil {
+		err = root.Rename(tmp, rel)
+	}
+	if err != nil {
+		_ = root.Remove(tmp)
+		return 0, d.fileError(ctx, ws, volume, rel, err)
+	}
+	return n, nil
+}
+
+// folderName is a folder of a volume as people call it.
+func folderName(rel string) string {
+	if rel == "." {
+		return "/"
+	}
+	return rel
+}
+
+// RemoveVolumePath deletes a file of a volume, or a folder and everything
+// in it when recursive is set. The volume itself is deleted with
+// DELETE /volumes/{vol}, not here.
+func (d *Desk) RemoveVolumePath(ctx context.Context, ws, volume, p string, recursive bool) error {
+	rel, err := CleanVolumePath(p, false)
+	if err != nil {
+		return err
+	}
+	root, err := d.volumeRoot(ctx, ws, volume, false)
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+	fi, err := root.Lstat(rel)
+	switch {
+	case err != nil:
+	case !fi.IsDir():
+		err = root.Remove(rel)
+	case !recursive:
+		return domain.Invalid("path", rel+" is a folder; delete it with recursive=true")
+	default:
+		err = root.RemoveAll(rel)
+	}
+	return d.fileError(ctx, ws, volume, rel, err)
+}

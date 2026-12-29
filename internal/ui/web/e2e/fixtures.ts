@@ -1,0 +1,79 @@
+import { test as base, expect, type Page } from '@playwright/test';
+
+/** What the server wants of a request that changes something. */
+export const H = { 'X-Requested-With': 'capibox' };
+
+/** The id of the person's first workspace. */
+export async function workspace(page: Page): Promise<string> {
+	const r = await page.request.get('/api/v1/workspaces', { headers: H });
+	const body = await r.json();
+	return (body.items ?? body)[0].id;
+}
+
+/** Makes a resource through the API, in the person's first workspace or in
+ *  ws, and returns its address there. */
+export async function make(page: Page, kind: string, name: string, fields: object = {}, ws?: string): Promise<string> {
+	const list = `/api/v1/workspaces/${ws ?? (await workspace(page))}/infra/${kind}`;
+	const r = await page.request.post(list, { headers: H, data: { kind, name, ...fields } });
+	expect(r.ok(), await r.text()).toBeTruthy();
+	return `${list}/${encodeURIComponent(name)}`;
+}
+
+/** Somebody else at work: a new account with the role given in a workspace
+ *  (the test person's first one, or ws), signed in on a page of its own with
+ *  that workspace open. Close its context when done. */
+export async function member(
+	page: Page,
+	name: string,
+	role: 'admin' | 'editor' | 'viewer',
+	ws?: string
+): Promise<Page> {
+	const id = ws ?? (await workspace(page));
+	const unique = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+	const email = `${name.toLowerCase().replaceAll(' ', '.')}-${unique}@example.com`;
+	const password = `e2e-${unique}-password`;
+	const post = async (path: string, data: object) => {
+		const r = await page.request.post(`/api/v1${path}`, { headers: H, data });
+		expect(r.ok(), await r.text()).toBeTruthy();
+	};
+	await post('/users', { name, email, password });
+	await post(`/workspaces/${id}/members`, { email, role });
+	// The browser is a clean one, but for what the test person already closed
+	// for good (the cookie notice).
+	const { origins } = await page.context().storageState();
+	const context = await page.context().browser()!.newContext({ storageState: { cookies: [], origins } });
+	// From an address of their own, as people at work: many sign-ins of one
+	// address in a minute are refused.
+	const from = `203.0.113.${1 + Math.floor(Math.random() * 250)}`;
+	const r = await context.request.post('/api/v1/auth/login', { headers: { ...H, 'X-Forwarded-For': from }, data: { email, password } });
+	expect(r.ok(), await r.text()).toBeTruthy();
+	await context.request.patch('/api/v1/auth/me', { headers: H, data: { welcomed: true } });
+	await context.addInitScript((open) => localStorage.setItem('capibox.ws', open), id);
+	return context.newPage();
+}
+
+/** Chooses the light or dark theme before the page loads. */
+export async function theme(page: Page, mode: 'light' | 'dark') {
+	await page.addInitScript((m) => localStorage.setItem('mode-watcher-mode', m), mode);
+}
+
+/** Fails when the page is wider than the screen (sideways scrolling). */
+export async function noSidewaysScroll(page: Page) {
+	const [scroll, client] = await page.evaluate(() => [
+		document.documentElement.scrollWidth,
+		document.documentElement.clientWidth
+	]);
+	expect(scroll, 'the page scrolls sideways').toBeLessThanOrEqual(client + 1);
+}
+
+/** Takes a picture of the screen for whoever reviews it, when SHOTS names a
+ *  folder: NAME-desktop-dark.png. */
+export async function shot(page: Page, name: string) {
+	if (!process.env.SHOTS) return;
+	const at = page.viewportSize()!.width < 768 ? 'phone' : 'desktop';
+	const mode = await page.evaluate(() => (document.documentElement.classList.contains('dark') ? 'dark' : 'light'));
+	await page.screenshot({ path: `${process.env.SHOTS}/${name}-${at}-${mode}.png`, animations: 'disabled' });
+}
+
+export const test = base;
+export { expect, type Page };

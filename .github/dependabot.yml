@@ -1,0 +1,23 @@
+# The workflows name each action by commit, so what runs is what was reviewed.
+# Once a month one pull request brings the newer versions, commit and comment.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
+  # The runc inside capibox. Its pull request fails until
+  # `scripts/fetch-runc.sh --update` brings the sums of the new version.
+  - package-ecosystem: gomod
+    directory: /internal/runc/upstream
+    schedule:
+      interval: daily
+    commit-message:
+      prefix: fix
+    allow:
+      - dependency-name: github.com/opencontainers/runc

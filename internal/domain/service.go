@@ -1,0 +1,418 @@
+package domain
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+)
+
+// Service is a container capibox keeps running as it is written: N replicas
+// of an image, restarted when they fail, replaced one by one when the spec
+// changes, and reachable on stable ports that capibox balances across the
+// replicas.
+type Service struct {
+	ID          string `json:"id"`
+	WorkspaceID string `json:"workspaceId"`
+	ProjectID   string `json:"projectId"`
+	Name        string `json:"name"`
+	Image       string `json:"image"`
+	// Registry names the registry login to pull Image with; empty picks the
+	// workspace's login for the image's registry, if any.
+	Registry string            `json:"registry,omitempty"`
+	Command  []string          `json:"command,omitempty"`
+	Env      map[string]string `json:"env,omitempty"`
+	Ports    []ServicePort     `json:"ports,omitempty"`
+	Volumes  []ServiceVolume   `json:"volumes,omitempty"`
+	// Network: "default" is the workspace's network (internet, other copies
+	// by name), another name one of its networks, "none" no network and
+	// "host" the server's (system workspace only).
+	Network  string  `json:"network"`
+	Replicas int     `json:"replicas"`
+	MemoryMB int64   `json:"memoryMb,omitempty"`
+	CPUs     float64 `json:"cpus,omitempty"`
+	Restart  string  `json:"restart"` // always | on-failure | never
+	Stopped  bool    `json:"stopped"`
+	// Strategy: rolling (new replicas before old ones go) or recreate (the
+	// old ones go first).
+	Strategy string `json:"strategy,omitempty"`
+	// Health says how to tell that a replica works; nil checks that its first
+	// port accepts connections (or only that it keeps running, without ports).
+	Health *ServiceHealth `json:"health,omitempty"`
+	// RestartedAt forces a rolling restart when changed.
+	RestartedAt *time.Time `json:"restartedAt,omitempty"`
+	CreatedBy   string     `json:"createdBy,omitempty"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	UpdatedAt   time.Time  `json:"updatedAt"`
+	// SecretEnv are variables whose values come from secrets and configs,
+	// read when a replica starts; Files are written into each replica (see
+	// config.go). Neither ever holds a secret value.
+	SecretEnv map[string]SecretRef `json:"secretEnv,omitempty"`
+	Files     []ConfigFile         `json:"files,omitempty"`
+	// Lifecycle: stop signal, grace period and log rotation of the replicas.
+	Lifecycle
+	// Runtime: entrypoint, user, folder, read-only files, tmpfs, DNS, hosts.
+	Runtime
+	// Publish are ports of the server that lead to it, passed on by whoever
+	// receives visitors (its copies do not change with them).
+	Publish []PublishedPort `json:"publish,omitempty"`
+	// Template is the ready structure that filled in its fields, and With
+	// what it was given (database: db). Login says how to open what it runs.
+	Template string            `json:"template,omitempty"`
+	With     map[string]string `json:"with,omitempty"`
+	Login    *Login            `json:"login,omitempty"`
+	// Helpers are more containers of each copy (helpers.go).
+	Helpers []Helper `json:"helpers,omitempty"`
+	// RolloutPolicy: when a rolling update has failed and whether it goes
+	// back (see revision.go).
+	RolloutPolicy
+	// SleepAfterMin: a container nobody reached for this many minutes is
+	// scaled to no copies until the next connection (0: never sleeps).
+	SleepAfterMin int `json:"sleepAfterMin,omitempty"`
+	// Revision is the number of the current revision (set by the store).
+	Revision int `json:"revision,omitempty"`
+}
+
+// Login says how to open what a container runs (a database), so that another
+// container or a program that asks capibox uses it by its name.
+type Login struct {
+	// Type is what opens it: postgres, mysql, redis, mongodb.
+	Type     string `json:"type"`
+	User     string `json:"user,omitempty"`
+	Database string `json:"database,omitempty"`
+	// Secret and Key say where the password is.
+	Secret string `json:"secret,omitempty"`
+	Key    string `json:"key,omitempty"`
+}
+
+// PublishedPort is a port of the server that leads to one of a container's.
+type PublishedPort struct {
+	Server int `json:"server"`
+	Port   int `json:"port"`
+}
+
+// ServicePort publishes a container port on a stable server port.
+type ServicePort struct {
+	Port   int    `json:"port,omitempty"`   // on the server (0: none, reached through domains)
+	Target int    `json:"target"`           // in the containers
+	Public bool   `json:"public,omitempty"` // listen on all interfaces, not only 127.0.0.1
+	Name   string `json:"name,omitempty"`
+}
+
+// ServiceHealth holds a container's checks: Startup gates the other two until
+// it passes once, Readiness decides which replicas take traffic, and Liveness
+// restarts a replica that stopped working. Path and Port are the older
+// one-check form, a readiness check: Normalize moves them into Readiness.
+type ServiceHealth struct {
+	Path      string `json:"path,omitempty"`
+	Port      int    `json:"port,omitempty"`
+	Startup   *Probe `json:"startup,omitempty"`
+	Readiness *Probe `json:"readiness,omitempty"`
+	Liveness  *Probe `json:"liveness,omitempty"`
+}
+
+// ServiceVolume keeps data across replicas and updates.
+type ServiceVolume struct {
+	Source   string `json:"source"` // volume name or absolute server path
+	Target   string `json:"target"`
+	ReadOnly bool   `json:"readOnly,omitempty"`
+}
+
+// ServiceStatus is the observed state.
+type ServiceStatus struct {
+	Desired   int               `json:"desired"`
+	Ready     int               `json:"ready"`
+	Updating  bool              `json:"updating"`
+	Restarts  int               `json:"restarts"`
+	LastError string            `json:"lastError,omitempty"`
+	Replicas  []ServiceReplica  `json:"replicas"`
+	Endpoints []ServiceEndpoint `json:"endpoints"`
+	// HealthRestarts counts the restarts failed liveness or startup checks
+	// caused (also counted in Restarts).
+	HealthRestarts int `json:"healthRestarts,omitempty"`
+	// Rollout is the state of the current revision's rollout.
+	Rollout *RolloutStatus `json:"rollout,omitempty"`
+	// Asleep: scaled to no copies for lack of use; a connection wakes it.
+	Asleep bool `json:"asleep,omitempty"`
+	// Waking: a connection woke it and its copy is still starting.
+	Waking bool `json:"waking,omitempty"`
+}
+
+// Before is how many copies of an earlier version answer, while the version
+// that takes their place is on its way (or was given up on, and stayed).
+func (s ServiceStatus) Before() int {
+	n := 0
+	for _, r := range s.Replicas {
+		if r.Ready && !r.Current {
+			n++
+		}
+	}
+	return n
+}
+
+// Answering is how many copies answer, of whichever version.
+func (s ServiceStatus) Answering() int { return s.Ready + s.Before() }
+
+// ServiceReplica is one container of a service.
+type ServiceReplica struct {
+	ID        string     `json:"id"`
+	Name      string     `json:"name"`
+	State     string     `json:"state"`
+	Current   bool       `json:"current"` // runs the latest spec
+	Ready     bool       `json:"ready"`   // running for a while and passing its health check
+	ExitCode  int        `json:"exitCode"`
+	StartedAt *time.Time `json:"startedAt,omitempty"`
+	// Check is what the health checks say about a running replica:
+	// starting (its startup check has not passed yet), unready, unhealthy
+	// (failed its liveness or startup check, being restarted) or empty.
+	Check string `json:"check,omitempty"`
+}
+
+// ServiceEndpoint is where a service port listens.
+type ServiceEndpoint struct {
+	Address string `json:"address"`
+	Target  int    `json:"target"`
+	Error   string `json:"error,omitempty"`
+}
+
+var serviceNameRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$`)
+
+// Normalize fills defaults and validates.
+func (s *Service) Normalize() error {
+	s.Name = strings.ToLower(strings.TrimSpace(s.Name))
+	if !serviceNameRe.MatchString(s.Name) {
+		return Invalid("name", "use lowercase letters, digits and dashes (like web or api-v2)")
+	}
+	if s.Image = strings.TrimSpace(s.Image); s.Image == "" {
+		return Invalid("image", "set the image, e.g. nginx:1.27-alpine")
+	}
+	s.Registry = strings.TrimSpace(s.Registry)
+	var err error
+	if s.Network, err = NormalizeNetwork(s.Network); err != nil {
+		return err
+	}
+	if s.Restart == "" {
+		s.Restart = "always"
+	}
+	if s.Restart != "always" && s.Restart != "on-failure" && s.Restart != "never" {
+		return Invalid("restart", "use always, on-failure or never")
+	}
+	if s.Strategy != "" && s.Strategy != StrategyRolling && s.Strategy != StrategyRecreate {
+		return Invalid("strategy", "use rolling or recreate")
+	}
+	if s.Strategy == StrategyRolling {
+		s.Strategy = ""
+	}
+	// One that ends and stays ended has nothing to keep several copies of,
+	// nor anything to wake.
+	if s.Restart != "always" && s.Replicas > 1 {
+		return Invalid("restart", "several copies always start again; use one copy, or a job, for a program that ends")
+	}
+	if s.Restart != "always" && s.SleepAfterMin > 0 {
+		return Invalid("sleepAfterMin", "only a container that always starts again sleeps when idle")
+	}
+	if s.Replicas < 0 || s.Replicas > 50 {
+		return Invalid("copies", "between 0 and 50")
+	}
+	if s.Network == NetworkHost && s.Replicas > 1 && len(s.Ports) > 0 {
+		return Invalid("copies", "with the server network every copy would listen on the same port; use the private network to run several")
+	}
+	seen, seenTarget := map[int]bool{}, map[int]bool{}
+	for _, p := range s.Ports {
+		if p.Port < 0 || p.Port > 65535 || p.Target < 1 || p.Target > 65535 {
+			return Invalid("ports", "ports go from 1 to 65535")
+		}
+		if p.Port == 0 {
+			if seenTarget[p.Target] {
+				return Invalid("ports", fmt.Sprintf("port %d is listed twice", p.Target))
+			}
+			seenTarget[p.Target] = true
+			continue
+		}
+		if seen[p.Port] {
+			return Invalid("ports", fmt.Sprintf("port %d is listed twice", p.Port))
+		}
+		if s.Network == NetworkHost && p.Port == p.Target {
+			return Invalid("ports", fmt.Sprintf("with the server network the container already listens on %d; publish a different server port or use the private network", p.Port))
+		}
+		seen[p.Port] = true
+	}
+	if h := s.Health; h != nil {
+		first := 0
+		if len(s.Ports) > 0 {
+			first = s.Ports[0].Target
+		}
+		if err := h.normalize(first); err != nil {
+			return err
+		}
+		if h.Startup == nil && h.Readiness == nil && h.Liveness == nil {
+			s.Health = nil
+		}
+	}
+	if err := s.Runtime.normalize(); err != nil {
+		return err
+	}
+	if s.Helpers, err = normalizeHelpers(s.WorkspaceID, s.Network, s.Helpers); err != nil {
+		return err
+	}
+	if err := s.Lifecycle.normalize(); err != nil {
+		return err
+	}
+	if err := s.RolloutPolicy.normalize(); err != nil {
+		return err
+	}
+	if s.SleepAfterMin < 0 || s.SleepAfterMin > 10080 {
+		return Invalid("sleepAfterMin", "between 0 (never sleeps) and 10080 minutes (a week)")
+	}
+	for _, v := range s.Volumes {
+		if v.Source == "" || !strings.HasPrefix(v.Target, "/") {
+			return Invalid("volumes", "each volume needs a source and an absolute path in the container")
+		}
+	}
+	if err := hostAccess(s.WorkspaceID, s.Network, s.Volumes); err != nil {
+		return err
+	}
+	if err := normalizeConfig(s.Env, s.SecretEnv, s.Files, maxConfigBytes); err != nil {
+		return err
+	}
+	return nil
+}
+
+// SpecHash identifies what the containers run; a change means a rolling update.
+func (s Service) SpecHash() string {
+	b, _ := json.Marshal(struct {
+		Image       string
+		Command     []string
+		Env         map[string]string
+		Targets     []int
+		Volumes     []ServiceVolume
+		Network     string
+		RestartedAt *time.Time
+		// NetGen 2: private became the workspace's network (internet,
+		// names), so containers made before move to it. 3: memory and CPU
+		// limits left the hash (they change on running copies).
+		NetGen int
+		// The stop and log settings are fixed when a container is made;
+		// omitted when empty so older replicas keep their hash.
+		StopSignal   string `json:",omitempty"`
+		StopTimeout  int    `json:",omitempty"`
+		LogMaxSizeMB int64  `json:",omitempty"`
+		LogMaxFiles  int    `json:",omitempty"`
+		// How it runs: omitted when nothing is set.
+		Runtime *Runtime `json:",omitempty"`
+		Helpers []Helper `json:",omitempty"`
+	}{s.Image, s.Command, s.Env, targets(s.Ports), s.Volumes, s.Network, s.RestartedAt, 3,
+		s.StopSignal, s.StopTimeoutSec, s.LogMaxSizeMB, s.LogMaxFiles, runtimeOrNil(s.Runtime), s.Helpers})
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:8])
+}
+
+func targets(ps []ServicePort) []int {
+	out := make([]int, len(ps))
+	for i, p := range ps {
+		out[i] = p.Target
+	}
+	return out
+}
+
+// SameDesired reports whether applying b over a changes nothing.
+func (s Service) SameDesired(b Service) bool {
+	ja, _ := json.Marshal(desiredView(s))
+	jb, _ := json.Marshal(desiredView(b))
+	return string(ja) == string(jb) && configKey(s.SecretEnv, s.Files) == configKey(b.SecretEnv, b.Files)
+}
+
+func desiredView(s Service) any {
+	// Registry is how the image is pulled, not what the copies run: it is
+	// left out of the spec hash so changing it replaces no copy.
+	return struct {
+		Hash     string
+		Ports    []ServicePort
+		Replicas int
+		Restart  string
+		Stopped  bool
+		Health   *ServiceHealth
+		Rollout  RolloutPolicy
+		Registry string          `json:",omitempty"`
+		Publish  []PublishedPort `json:",omitempty"`
+		Limits   string
+		Sleep    int `json:",omitempty"`
+		// What is said about it, which no copy runs.
+		Login    *Login            `json:",omitempty"`
+		Template string            `json:",omitempty"`
+		With     map[string]string `json:",omitempty"`
+	}{s.SpecHash(), s.Ports, s.Replicas, s.Restart, s.Stopped, s.Health, s.RolloutPolicy, s.Registry, s.Publish, s.LimitsKey(), s.SleepAfterMin, s.Login, s.Template, s.With}
+}
+
+// hostAccess refuses, outside the system workspace, what reaches the server
+// itself: its folders (a container's root is the capibox local user there, so it
+// would read capibox's database and other workspaces' files) and its network
+// (capibox's own API and every port on 127.0.0.1). An empty workspace is a
+// definition not yet placed in one.
+func hostAccess(workspaceID, network string, vols []ServiceVolume) error {
+	if workspaceID == "" || workspaceID == SystemWorkspaceID {
+		return nil
+	}
+	if network == NetworkHost {
+		return Invalid("network", "the server's own network is only for the system workspace; use default")
+	}
+	for _, v := range vols {
+		if strings.HasPrefix(v.Source, "/") {
+			return Invalid("volumes", "a server folder ("+v.Source+") can only be mounted in the system workspace; give the volume a name instead")
+		}
+	}
+	return nil
+}
+
+// Update strategies of a container.
+const (
+	StrategyRolling  = "rolling"
+	StrategyRecreate = "recreate"
+)
+
+// Network settings of a copy, container or job.
+const (
+	NetworkDefault = "default"
+	NetworkNone    = "none"
+	NetworkHost    = "host"
+)
+
+var networkNameRe = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]{0,30}[a-z0-9])?$`)
+
+// NormalizeNetwork checks a network setting: default (also empty or
+// "private"), none (also "isolated"), host, or a network's name.
+func NormalizeNetwork(n string) (string, error) {
+	switch n = strings.ToLower(strings.TrimSpace(n)); n {
+	case "", NetworkDefault, "private":
+		return NetworkDefault, nil
+	case NetworkNone, "isolated":
+		return NetworkNone, nil
+	case NetworkHost:
+		return n, nil
+	}
+	if !networkNameRe.MatchString(n) {
+		return "", Invalid("network", "default, none, or the name of a network of the workspace")
+	}
+	return n, nil
+}
+
+// VolumeDisk is the engine's name for a workspace's volume: the
+// workspace's key and the volume's name, so two workspaces' volumes of the
+// same name never meet (container.WorkspaceNetwork gives the same key).
+func VolumeDisk(workspaceID, name string) string {
+	id := strings.ReplaceAll(workspaceID, "-", "")
+	if len(id) > 20 {
+		id = id[len(id)-20:]
+	}
+	return "ws-" + id + "_" + name
+}
+
+// LimitsKey is the memory and CPU limits as a container's label keeps them
+// ("256/0.5"; "0/0" without limits).
+func (s Service) LimitsKey() string {
+	return strconv.FormatInt(s.MemoryMB, 10) + "/" + strconv.FormatFloat(s.CPUs, 'f', -1, 64)
+}

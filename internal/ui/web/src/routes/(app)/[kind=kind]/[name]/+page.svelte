@@ -1,0 +1,438 @@
+<script lang="ts">
+	import { onMount, untrack } from 'svelte';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
+	import { ExternalLink, Pencil, RotateCcw, ScrollText, SquareTerminal } from '@lucide/svelte';
+	import { api, ApiError } from '#lib/api.js';
+	import { wsPath } from '#lib/session.svelte.js';
+	import { t, tn, relTime } from '#lib/i18n/index.svelte.js';
+	import { confirmAction } from '#lib/ask/ask.svelte.js';
+	import PageHeader from '#lib/components/PageHeader.svelte';
+	import * as Tabs from '#lib/components/ui/tabs/index.js';
+	import * as Alert from '#lib/components/ui/alert/index.js';
+	import * as Empty from '#lib/components/ui/empty/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import CodeField from '#lib/code/CodeField.svelte';
+	import StateDot from '#lib/infra/StateDot.svelte';
+	import ResourceMenu from '#lib/infra/ResourceMenu.svelte';
+	import { actionIcon, actionKey, fits } from '#lib/infra/menu.js';
+	import ResourceDialog from '#lib/infra/ResourceDialog.svelte';
+	import ActionDialog from '#lib/infra/ActionDialog.svelte';
+	import LogsDialog from '#lib/infra/LogsDialog.svelte';
+	import TerminalDialog from '#lib/infra/TerminalDialog.svelte';
+	import VolumeFilesDialog from '#lib/infra/VolumeFilesDialog.svelte';
+	import AccessLog from '#lib/infra/AccessLog.svelte';
+	import FirewallCounts from '#lib/infra/FirewallCounts.svelte';
+	import type { FirewallStats } from '#lib/infra/traffic.js';
+	import { fail } from '#lib/infra/actions.js';
+	import WhyPanel from '#lib/infra/WhyPanel.svelte';
+	import { reasonLabel, statusLine } from '#lib/infra/said.js';
+	import { copiesOf, type Why } from '#lib/infra/why.js';
+	import { writable } from '#lib/infra/access.js';
+	import { pageOf } from '#lib/infra/address.js';
+	import { iconOf, labelOf } from '#lib/infra/sections.js';
+	import {
+		apiPath,
+		opensAt,
+		sectionsOf,
+		show,
+		stateLabel,
+		toYAML,
+		tone,
+		type Kind,
+		type KindAction,
+		type Resource
+	} from '#lib/infra/kinds.js';
+
+	// One resource: whether it works and, when not, the cause and what solves
+	// it; the path from outside; its copies, its fields, what happened to it, its
+	// versions and its file; with the same actions as its row in the list.
+	interface InfraEvent {
+		id: string;
+		type: string;
+		reason: string;
+		message: string;
+		count: number;
+		lastSeen: string;
+	}
+	interface Version {
+		number: number;
+		current?: boolean;
+		createdAt: string;
+		source: string;
+		by?: string;
+		changes: string[];
+		restoredFrom?: number;
+		state: string;
+		reason?: string;
+		spec: Record<string, unknown>;
+	}
+
+	const RequestIcon = actionIcon('request');
+
+	const kindName = $derived(page.params.kind ?? '');
+	const name = $derived(decodeURIComponent(page.params.name ?? ''));
+
+	let kind = $state<Kind | null>(null);
+	let res = $state<Resource | null>(null);
+	let missing = $state(false);
+	let why = $state<Why | null>(null);
+	let asked = $state(false);
+	let events = $state<InfraEvent[] | null>(null);
+	let versions = $state<Version[] | null>(null);
+	let open = $state<number | null>(null);
+	let tab = $state('overview');
+
+	let dialog = $state(false);
+	let action = $state<{ open: boolean; action: KindAction | null }>({ open: false, action: null });
+	let logs = $state({ open: false, title: '', path: '' });
+	let shell = $state({ open: false, title: '', path: '' });
+	let files = $state({ open: false, volume: '' });
+
+	const has = (a: string) => !!kind?.actions?.some((x) => x.name === a);
+	// Nothing explains its state: the server's own words are shown. Not while
+	// the explanation is on its way, or they would flash and go.
+	const unexplained = $derived(!why && (asked || !has('why')));
+	const request = $derived(kind?.actions?.find((a) => a.name === 'request' || a.name === 'check') ?? null);
+	// A build shows its output through the logs action; a container and a job
+	// in the logs window (a domain's logs are its Access tab).
+	const logsAction = $derived(kindName === 'build' ? (kind?.actions?.find((a) => a.name === 'logs') ?? null) : null);
+	const follows = $derived(!!kind?.actions?.some((a) => a.name === 'logs' && a.mode === 'stream'));
+	const showLogs = () => (logs = { open: true, title, path: apiPath(kindName, name) + '/logs' });
+
+	// Each load is numbered: an answer for a resource the page has left (a
+	// link was clicked) is dropped, one load runs at a time, and what fails is
+	// told at the top of the page (LoadFailed) until an answer comes.
+	let loading = 0;
+	let busy = false;
+	async function load(force = false) {
+		if (busy && !force) return;
+		const seq = ++loading;
+		const at = `${kindName}/${name}`;
+		const stale = () => seq !== loading || at !== `${kindName}/${name}`;
+		busy = true;
+		try {
+			if (!kind) {
+				const kinds = await api.get<Kind[]>(wsPath('/infra/kinds'));
+				if (stale()) return;
+				kind = kinds.find((k) => k.name === kindName) ?? null;
+				if (!kind) {
+					missing = true;
+					return;
+				}
+			}
+			const got = await api.get<Resource>(wsPath(apiPath(kindName, name)));
+			if (stale()) return;
+			res = got;
+			missing = false;
+			if (has('why')) {
+				const w = await call<Why>('why').catch(() => null);
+				if (stale()) return;
+				why = w;
+				asked = true;
+			}
+			if (tab === 'events' && has('events')) {
+				const ev = await call<InfraEvent[]>('events');
+				if (!stale()) events = ev;
+			}
+			if (tab === 'versions' && has('revisions')) {
+				const v = await call<Version[]>('revisions');
+				if (!stale()) versions = v;
+			}
+		} catch (e) {
+			if (stale()) return;
+			if (!(e instanceof ApiError && e.status === 404)) throw e;
+			missing = true;
+		} finally {
+			if (seq === loading) busy = false;
+		}
+	}
+
+	async function call<T>(a: string, args?: Record<string, unknown>): Promise<T> {
+		const out = await api.post<{ result?: T } | T>(wsPath(apiPath(kindName, name) + `/actions/${a}`), { args: args ?? {} });
+		return ((out as { result?: T })?.result ?? out) as T;
+	}
+
+	onMount(() => {
+		const timer = setInterval(() => load(), 4000);
+		return () => clearInterval(timer);
+	});
+	// Another resource: start over. Another tab: load what it shows.
+	$effect(() => {
+		void kindName;
+		void name;
+		untrack(() => {
+			kind = null;
+			res = null;
+			why = null;
+			asked = false;
+			events = null;
+			versions = null;
+			tab = 'overview';
+			load(true);
+		});
+	});
+	$effect(() => {
+		void tab;
+		untrack(() => {
+			if (res) load(true);
+		});
+	});
+
+	async function rollback(v: Version) {
+		const ok = await confirmAction({
+			title: t('infra.rollback.title', { n: v.number }),
+			body: t('infra.rollback.body'),
+			action: t('infra.action.rollback')
+		});
+		if (!ok) return;
+		try {
+			await call('rollback', { revision: v.number });
+			await load();
+		} catch (e) {
+			fail(e);
+		}
+	}
+
+	const fields = $derived(
+		kind && res
+			? kind.fields.filter((f) => res![f.name] !== undefined).map((f) => ({ f, v: res![f.name] }))
+			: []
+	);
+	const sections = $derived(kind ? sectionsOf(kind) : []);
+	const title = $derived(`${kindName}/${name}`);
+	const address = $derived(res ? opensAt(res) : '');
+	const copies = $derived(kindName === 'container' && res ? copiesOf(res) : []);
+	// Who came in: through a domain, or through a container's published ports.
+	const access = $derived(kindName === 'domain' ? 'domain' : kindName === 'container' && res?.publish !== undefined ? 'container' : null);
+	const firewall = $derived(kindName === 'firewall' ? ((res?.status?.details as FirewallStats | undefined) ?? null) : null);
+	// Its refusals are listed there: the latest is not said again above them.
+	const message = $derived(firewall && res?.status?.state !== 'failed' ? '' : (res?.status?.message ?? ''));
+	const line = $derived(firewall && !message ? reasonLabel(res?.status?.reason ?? '') : statusLine(res?.status));
+	// A secret's values are never shown; the names of its keys say what is there.
+	const keys = $derived(kindName === 'secret' ? ((res?.status?.details as { keys?: string[] } | undefined)?.keys ?? []) : []);
+</script>
+
+<svelte:head><title>{name} · {t(labelOf(kindName))} · capibox</title></svelte:head>
+
+<div class="h-full overflow-y-auto">
+	<div class="page-frame">
+		<PageHeader icon={iconOf(kindName)} section={t(labelOf(kindName))} back={pageOf(kindName)} title={name}>
+			{#snippet extra()}
+				{#if res && !missing}
+					<StateDot tone={tone(res.status)} label={t(stateLabel(res))} />
+					{#if res.meta?.owner}<Badge variant="outline" class="font-normal">{res.meta.owner}</Badge>{/if}
+				{/if}
+			{/snippet}
+			{#snippet tools()}
+				{#if kind && res && !missing}
+					{#if kind.edit && writable(res)}
+						<Button size="sm" onclick={() => (dialog = true)}><Pencil />{t('Edit')}</Button>
+					{/if}
+					{#if address}
+						<Button variant="outline" size="sm" href={address} target="_blank" rel="noreferrer">
+							<ExternalLink />{t('infra.visit')}
+						</Button>
+					{/if}
+					{#if follows}
+						<Button variant="outline" size="sm" onclick={showLogs}>
+							<ScrollText />{t('infra.action.logs')}
+						</Button>
+					{:else if logsAction}
+						<!-- A build's output: the logs action's answer. -->
+						<Button variant="outline" size="sm" onclick={() => (action = { open: true, action: logsAction })}>
+							<ScrollText />{t('infra.action.logs')}
+						</Button>
+					{/if}
+					{#if has('shell') && fits(kindName, { name: 'shell' }, res)}
+						<Button variant="outline" size="sm" onclick={() => (shell = { open: true, title, path: apiPath(kindName, name) + '/shell' })}>
+							<SquareTerminal />{t('infra.action.shell')}
+						</Button>
+					{/if}
+					{#if request && fits(kindName, request, res)}
+						<Button variant="outline" size="sm" onclick={() => (action = { open: true, action: request })}>
+							<RequestIcon />{t(actionKey(kindName, request.name))}
+						</Button>
+					{/if}
+					<ResourceMenu
+						{kind}
+						resource={res}
+						label
+						shown={['edit', 'shell', ...(follows || logsAction ? ['logs'] : []), ...(request ? [request.name] : [])]}
+						deleted={() => goto(pageOf(kindName))}
+						onedit={() => (dialog = true)}
+						onaction={(_, a) => (action = { open: true, action: a })}
+						onlogs={showLogs}
+						onshell={() => (shell = { open: true, title, path: apiPath(kindName, name) + '/shell' })}
+						onfiles={() => (files = { open: true, volume: name })}
+					/>
+				{/if}
+			{/snippet}
+		</PageHeader>
+
+		{#if missing}
+			<Empty.Root class="mt-8 border border-dashed">
+				<Empty.Header>
+					<Empty.Title>{t('infra.missing', { name })}</Empty.Title>
+					<Empty.Description>{t('infra.missing.body')}</Empty.Description>
+				</Empty.Header>
+			</Empty.Root>
+		{:else if !res || !kind}
+			<Skeleton class="mt-8 h-48 rounded-xl" />
+		{:else}
+			{#if unexplained && (res.status?.state === 'failed' || message)}
+				<Alert.Root class="mt-6" variant={res.status?.state === 'failed' ? 'destructive' : 'default'}>
+					<Alert.Title>{res.status?.reason ? reasonLabel(res.status.reason) : t(stateLabel(res))}</Alert.Title>
+					<Alert.Description>{message}</Alert.Description>
+				</Alert.Root>
+			{/if}
+
+			{#if why}<WhyPanel {why} onedit={() => (dialog = true)} done={() => load(true)} />{/if}
+
+			{#if copies.length}
+				<section class="mt-6" aria-labelledby="copies-title">
+					<h2 id="copies-title" class="mb-2 text-sm font-medium">{t('Copies')}</h2>
+					<ul class="divide-y rounded-xl border bg-card text-sm">
+						{#each copies as c (c.id)}
+							<li class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5">
+								<span class="min-w-0 flex-1 font-mono text-xs [overflow-wrap:anywhere]">{c.name}</span>
+								{#if c.startedAt}<span class="text-xs text-muted-foreground">{t('infra.copy.since', { when: relTime(c.startedAt) })}</span>{/if}
+								<StateDot
+									tone={c.ready ? 'ok' : c.state !== 'running' ? (c.exitCode ? 'bad' : 'off') : c.check === 'unhealthy' ? 'bad' : 'busy'}
+									label={c.ready ? t('Ready') : c.state !== 'running' ? t('Exited ({code})', { code: c.exitCode }) : t('Starting')}
+								/>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
+
+			<Tabs.Root bind:value={tab} class="mt-8">
+				<div class="-mx-4 overflow-x-auto px-4 pb-1.5 sm:mx-0 sm:px-0">
+					<Tabs.List variant="line">
+						<Tabs.Trigger value="overview">{t('Details')}</Tabs.Trigger>
+						{#if access}<Tabs.Trigger value="access">{t('infra.access')}</Tabs.Trigger>{/if}
+						{#if has('events')}<Tabs.Trigger value="events">{t('infra.action.events')}</Tabs.Trigger>{/if}
+						{#if has('revisions')}<Tabs.Trigger value="versions">{t('infra.action.revisions')}</Tabs.Trigger>{/if}
+						<Tabs.Trigger value="yaml">YAML</Tabs.Trigger>
+					</Tabs.List>
+				</div>
+
+				<Tabs.Content value="overview" class="mt-5">
+					{#if unexplained && line}
+						<p class="mb-4 text-sm text-muted-foreground">{line}</p>
+					{/if}
+					{#if firewall}<FirewallCounts stats={firewall} />{/if}
+					{#if keys.length}
+						<dl class="grid gap-x-6 gap-y-3 rounded-xl border bg-card p-4 text-sm sm:grid-cols-[minmax(10rem,auto)_1fr]">
+							<dt class="text-muted-foreground">{t('infra.secret.keys')}</dt>
+							<dd class="flex min-w-0 flex-wrap gap-1.5">
+								{#each keys as k (k)}<Badge variant="outline" class="max-w-full font-mono font-normal">{k}</Badge>{/each}
+							</dd>
+						</dl>
+					{:else if !fields.length}
+						<p class="text-sm text-muted-foreground">{t('infra.fields.none')}</p>
+					{/if}
+					{#each sections as s (s)}
+						{@const list = fields.filter((x) => (x.f.section || 'general') === s)}
+						{#if list.length}
+							<h3 class="mt-5 mb-2 text-xs font-medium text-muted-foreground first:mt-0">{t(`infra.section.${s}`)}</h3>
+							<dl class="grid gap-x-6 gap-y-3 rounded-xl border bg-card p-4 text-sm sm:grid-cols-[minmax(10rem,auto)_1fr]">
+								{#each list as { f, v } (f.name)}
+									<dt class="text-muted-foreground">{tn(f.label ?? f.name)}</dt>
+									<dd class="min-w-0"><pre class="font-mono text-xs break-words whitespace-pre-wrap">{show(v)}</pre></dd>
+								{/each}
+							</dl>
+						{/if}
+					{/each}
+					{#if res.meta}
+						<p class="mt-4 text-xs text-muted-foreground">
+							{t('infra.meta.line', { created: relTime(res.meta.createdAt), changed: relTime(res.meta.updatedAt) })}
+						</p>
+					{/if}
+				</Tabs.Content>
+
+				{#if access}
+					<Tabs.Content value="access" class="mt-5">
+						<AccessLog kind={access} {name} active={tab === 'access'} />
+					</Tabs.Content>
+				{/if}
+
+				<Tabs.Content value="events" class="mt-5">
+					{#if events === null}
+						<Skeleton class="h-24 rounded-xl" />
+					{:else if !events.length}
+						<p class="text-sm text-muted-foreground">{t('infra.events.none')}</p>
+					{:else}
+						<ul class="divide-y rounded-xl border bg-card text-sm">
+							{#each events as e (e.id)}
+								<li class="flex flex-col gap-0.5 px-4 py-2.5 sm:flex-row sm:items-baseline sm:gap-3">
+									<span class="w-28 shrink-0 text-xs text-muted-foreground">{relTime(e.lastSeen)}</span>
+									<span class="font-medium data-[w=warning]:text-destructive" data-w={e.type}>{reasonLabel(e.reason)}</span>
+									<span class="min-w-0 flex-1 text-muted-foreground">{e.message}</span>
+									{#if e.count > 1}<Badge variant="outline" class="font-normal">×{e.count}</Badge>{/if}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</Tabs.Content>
+
+				<Tabs.Content value="versions" class="mt-5">
+					{#if versions === null}
+						<Skeleton class="h-24 rounded-xl" />
+					{:else if !versions.length}
+						<p class="rounded-xl border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">{t('infra.versions.empty')}</p>
+					{:else}
+						<ul class="divide-y rounded-xl border bg-card text-sm">
+							{#each versions as v (v.number)}
+								<li class="px-4 py-3">
+									<div class="flex flex-wrap items-center gap-2">
+										<span class="font-medium">{t('infra.version', { n: v.number })}</span>
+										{#if v.current}<Badge>{t('infra.version.current')}</Badge>{/if}
+										<span class="text-xs text-muted-foreground">
+											{relTime(v.createdAt)}{#if v.by}{' · '}{v.by}{/if}{' · '}{t(`revision.source.${v.source}`)}
+										</span>
+										<span class="text-xs text-muted-foreground">{t(`infra.version.state.${v.state}`)}{#if v.reason}: {v.reason}{/if}</span>
+										<span class="flex w-full justify-end gap-1 sm:ml-auto sm:w-auto">
+											<Button variant="ghost" size="sm" onclick={() => (open = open === v.number ? null : v.number)}>
+												{open === v.number ? t('Hide') : t('Show')}
+											</Button>
+											{#if !v.current && writable(res)}
+												<Button variant="outline" size="sm" onclick={() => rollback(v)}><RotateCcw />{t('infra.version.restore')}</Button>
+											{/if}
+										</span>
+									</div>
+									{#if v.restoredFrom}
+										<p class="mt-1 text-xs text-muted-foreground">{t('infra.version.restoredFrom', { n: v.restoredFrom })}</p>
+									{/if}
+									{#if v.changes.length}
+										<p class="mt-1 text-xs text-muted-foreground">{t('infra.version.changes', { fields: v.changes.join(', ') })}</p>
+									{/if}
+									{#if open === v.number}
+										<pre class="mt-2 overflow-x-auto rounded-md border bg-muted/30 p-3 font-mono text-xs">{show(v.spec)}</pre>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</Tabs.Content>
+
+				<Tabs.Content value="yaml" class="mt-5">
+					<CodeField class="min-h-72" value={toYAML(res, kind)} language="yaml" title={kindName + '.yaml'} readonly onchange={() => {}} />
+				</Tabs.Content>
+			</Tabs.Root>
+		{/if}
+	</div>
+</div>
+
+{#if kind}
+	<ResourceDialog bind:open={dialog} {kind} resource={res} saved={() => load(true)} />
+	{#if action.action}
+		<ActionDialog bind:open={action.open} {kind} resource={res} action={action.action} done={() => load(true)} />
+	{/if}
+{/if}
+<LogsDialog bind:open={logs.open} title={logs.title} path={logs.path} plain job={kindName === 'job' ? name : ''} />
+<TerminalDialog bind:open={shell.open} title={shell.title} path={shell.path} />
+<VolumeFilesDialog bind:open={files.open} volume={files.volume} />

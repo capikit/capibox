@@ -1,0 +1,982 @@
+{
+  "a container run to the end: when asked or on a schedule": [
+    "um contêiner executado até o fim: quando pedido ou em uma agenda",
+    "un contenedor ejecutado hasta el final: cuando se pide o en un horario"
+  ],
+  "a Dockerfile": [
+    "um Dockerfile",
+    "un Dockerfile"
+  ],
+  "a folder with what is in it": [
+    "uma pasta com o que há dentro",
+    "una carpeta con lo que contiene"
+  ],
+  "a private network: containers on it reach each other by name and the internet; default always exists": [
+    "uma rede privada: os contêineres nela se acham pelo nome e chegam à internet; a default sempre existe",
+    "una red privada: los contenedores en ella se encuentran por nombre y llegan a internet; default siempre existe"
+  ],
+  "a recipe (a Dockerfile or capibox's YAML) that makes the image local/NAME:latest": [
+    "uma receita (um Dockerfile ou o YAML do capibox) que gera a imagem local/NOME:latest",
+    "una receta (un Dockerfile o el YAML de capibox) que genera la imagen local/NOMBRE:latest"
+  ],
+  "a run's output": [
+    "a saída de uma execução",
+    "la salida de una ejecución"
+  ],
+  "a scheduled run while another runs: skip, queue or replace": [
+    "uma execução agendada enquanto outra roda: pular (skip), enfileirar (queue) ou substituir (replace)",
+    "una ejecución programada mientras otra corre: saltar (skip), encolar (queue) o reemplazar (replace)"
+  ],
+  "All": [
+    "Todas",
+    "Todas"
+  ],
+  "every image nothing uses, now, however empty the disk is": [
+    "todas as imagens que nada usa, agora, por mais vazio que o disco esteja",
+    "todas las imágenes que nada usa, ahora, por muy vacío que esté el disco"
+  ],
+  "an image kept on the server; creating one pulls it (the name is what to pull: nginx:1.27-alpine)": [
+    "uma imagem guardada no servidor; criar uma a baixa (o nome é o que baixar: nginx:1.27-alpine)",
+    "una imagen guardada en el servidor; crear una la descarga (el nombre es lo que descargar: nginx:1.27-alpine)"
+  ],
+  "an update fails when no new copy is ready for this long (600)": [
+    "uma atualização falha quando nenhuma cópia nova fica pronta nesse tempo (600)",
+    "una actualización falla cuando ninguna copia nueva está lista en este tiempo (600)"
+  ],
+  "Answer": [
+    "Resposta",
+    "Respuesta"
+  ],
+  "Body": [
+    "Corpo",
+    "Cuerpo"
+  ],
+  "build arguments": [
+    "argumentos do build",
+    "argumentos del build"
+  ],
+  "Build arguments": [
+    "Argumentos do build",
+    "Argumentos del build"
+  ],
+  "build every step again": [
+    "refazer todos os passos",
+    "rehacer todos los pasos"
+  ],
+  "Build folder": [
+    "Pasta do build",
+    "Carpeta del build"
+  ],
+  "build the image now": [
+    "gerar a imagem agora",
+    "generar la imagen ahora"
+  ],
+  "Comes with": [
+    "Vem com",
+    "Viene con"
+  ],
+  "Command": [
+    "Comando",
+    "Comando"
+  ],
+  "Content": [
+    "Conteúdo",
+    "Contenido"
+  ],
+  "Copies": [
+    "Cópias",
+    "Copias"
+  ],
+  "CPU limit (0.5 is half a core)": [
+    "limite de CPU (0.5 é meio núcleo)",
+    "límite de CPU (0.5 es medio núcleo)"
+  ],
+  "CPUs": [
+    "CPUs",
+    "CPUs"
+  ],
+  "cron schedule (0 3 * * *); empty: only when asked": [
+    "agenda cron (0 3 * * *); vazio: só quando pedido",
+    "horario cron (0 3 * * *); vacío: solo cuando se pide"
+  ],
+  "Dockerfile": [
+    "Dockerfile",
+    "Dockerfile"
+  ],
+  "Entrypoint": [
+    "Entrypoint",
+    "Entrypoint"
+  ],
+  "Environment variables": [
+    "Variáveis de ambiente",
+    "Variables de entorno"
+  ],
+  "Files": [
+    "Arquivos",
+    "Archivos"
+  ],
+  "files written before it starts: {path, content} or {path, secret|config, key}": [
+    "arquivos escritos antes de iniciar: {path, content} ou {path, secret|config, key}",
+    "archivos escritos antes de iniciar: {path, content} o {path, secret|config, key}"
+  ],
+  "Folders in memory": [
+    "Pastas em memória",
+    "Carpetas en memoria"
+  ],
+  "folders in memory, empty at every start: [{target: /tmp, sizeMb: 64}]": [
+    "pastas em memória, vazias a cada início: [{target: /tmp, sizeMb: 64}]",
+    "carpetas en memoria, vacías en cada inicio: [{target: /tmp, sizeMb: 64}]"
+  ],
+  "Follow": [
+    "Acompanhar",
+    "Seguir"
+  ],
+  "GET (default), POST...": [
+    "GET (padrão), POST...",
+    "GET (predeterminado), POST..."
+  ],
+  "give it another name": [
+    "dar outro nome a ela",
+    "darle otro nombre"
+  ],
+  "go back to a version": [
+    "voltar para uma versão",
+    "volver a una versión"
+  ],
+  "go back to the last version that worked when an update fails (true)": [
+    "voltar para a última versão que funcionou quando uma atualização falha (true)",
+    "volver a la última versión que funcionó cuando una actualización falla (true)"
+  ],
+  "Go back when an update fails": [
+    "Voltar se uma atualização falhar",
+    "Volver si una actualización falla"
+  ],
+  "Goes to": [
+    "Leva a",
+    "Lleva a"
+  ],
+  "Health checks": [
+    "Verificações de saúde",
+    "Comprobaciones de salud"
+  ],
+  "Helpers": [
+    "Ajudantes",
+    "Ayudantes"
+  ],
+  "how far back: 15m, 1h, 7d (default: all that is kept)": [
+    "até quando para trás: 15m, 1h, 7d (padrão: tudo o que está guardado)",
+    "hasta cuándo hacia atrás: 15m, 1h, 7d (predeterminado: todo lo guardado)"
+  ],
+  "how far back: 1h, 24h, 7d (default 24h)": [
+    "até quando para trás: 1h, 24h, 7d (padrão 24h)",
+    "hasta cuándo hacia atrás: 1h, 24h, 7d (predeterminado 24h)"
+  ],
+  "How many": [
+    "Quantos",
+    "Cuántos"
+  ],
+  "how many more times a failed run is tried": [
+    "quantas vezes mais uma execução que falhou é tentada",
+    "cuántas veces más se intenta una ejecución fallida"
+  ],
+  "how many of the last lines": [
+    "quantas das últimas linhas",
+    "cuántas de las últimas líneas"
+  ],
+  "how many of the last lines (default 200)": [
+    "quantas das últimas linhas (padrão 200)",
+    "cuántas de las últimas líneas (predeterminado 200)"
+  ],
+  "how many requests (default 100, at most 1000)": [
+    "quantas requisições (padrão 100, no máximo 1000)",
+    "cuántas solicitudes (predeterminado 100, como máximo 1000)"
+  ],
+  "how many rotated logs to keep": [
+    "quantos logs antigos guardar",
+    "cuántos logs antiguos guardar"
+  ],
+  "how many runs to keep (50)": [
+    "quantas execuções guardar (50)",
+    "cuántas ejecuciones guardar (50)"
+  ],
+  "HTTPS": [
+    "HTTPS",
+    "HTTPS"
+  ],
+  "HTTPS: auto (a certificate is fetched), manual or off": [
+    "HTTPS: auto (um certificado é obtido), manual ou off",
+    "HTTPS: auto (se obtiene un certificado), manual u off"
+  ],
+  "Image": [
+    "Imagem",
+    "Imagen"
+  ],
+  "its own files cannot be written; volumes and tmpfs can": [
+    "os próprios arquivos não podem ser alterados; volumes e tmpfs podem",
+    "sus propios archivos no se pueden escribir; los volúmenes y tmpfs sí"
+  ],
+  "its runs": [
+    "suas execuções",
+    "sus ejecuciones"
+  ],
+  "its versions": [
+    "suas versões",
+    "sus versiones"
+  ],
+  "keep printing new lines": [
+    "continuar mostrando as linhas novas",
+    "seguir mostrando las líneas nuevas"
+  ],
+  "keep the schedule from starting runs": [
+    "impedir que a agenda inicie execuções",
+    "impedir que el horario inicie ejecuciones"
+  ],
+  "KEY=value pairs": [
+    "pares CHAVE=valor",
+    "pares CLAVE=valor"
+  ],
+  "KEY=value pairs (a value can be a whole file)": [
+    "pares CHAVE=valor (um valor pode ser um arquivo inteiro)",
+    "pares CLAVE=valor (un valor puede ser un archivo entero)"
+  ],
+  "Keys and values": [
+    "Chaves e valores",
+    "Claves y valores"
+  ],
+  "Last lines": [
+    "Últimas linhas",
+    "Últimas líneas"
+  ],
+  "list a folder": [
+    "listar uma pasta",
+    "listar una carpeta"
+  ],
+  "Log files kept": [
+    "Logs guardados",
+    "Logs guardados"
+  ],
+  "Log size (MB)": [
+    "Tamanho do log (MB)",
+    "Tamaño del log (MB)"
+  ],
+  "Memory (MB)": [
+    "Memória (MB)",
+    "Memoria (MB)"
+  ],
+  "memory limit in MB": [
+    "limite de memória em MB",
+    "límite de memoria en MB"
+  ],
+  "Method": [
+    "Método",
+    "Método"
+  ],
+  "More hosts": [
+    "Mais hosts",
+    "Más hosts"
+  ],
+  "more names and their addresses: db.local=10.0.0.5": [
+    "mais nomes e seus endereços: db.local=10.0.0.5",
+    "más nombres y sus direcciones: db.local=10.0.0.5"
+  ],
+  "Name servers": [
+    "Servidores de nomes",
+    "Servidores de nombres"
+  ],
+  "Network": [
+    "Rede",
+    "Red"
+  ],
+  "New name": [
+    "Novo nome",
+    "Nuevo nombre"
+  ],
+  "only paths that start with this": [
+    "só caminhos que começam com isto",
+    "solo rutas que empiezan con esto"
+  ],
+  "only these answers: a class (5xx, 4xx) or a code (404)": [
+    "só estas respostas: uma classe (5xx, 4xx) ou um código (404)",
+    "solo estas respuestas: una clase (5xx, 4xx) o un código (404)"
+  ],
+  "open a terminal in it": [
+    "abrir um terminal nele",
+    "abrir una terminal en él"
+  ],
+  "or capibox's YAML recipe, which says what the image needs": [
+    "ou a receita YAML do capibox, que diz do que a imagem precisa",
+    "o la receta YAML de capibox, que dice qué necesita la imagen"
+  ],
+  "Path": [
+    "Caminho",
+    "Ruta"
+  ],
+  "Paused": [
+    "Pausado",
+    "Pausado"
+  ],
+  "Port": [
+    "Porta",
+    "Puerto"
+  ],
+  "Ports": [
+    "Portas",
+    "Puertos"
+  ],
+  "reach one of its ports from this machine": [
+    "alcançar uma das portas dele a partir desta máquina",
+    "alcanzar uno de sus puertos desde esta máquina"
+  ],
+  "Reaches labels": [
+    "Alcança os rótulos",
+    "Alcanza las etiquetas"
+  ],
+  "Read-only files": [
+    "Arquivos só leitura",
+    "Archivos de solo lectura"
+  ],
+  "Recipe": [
+    "Receita",
+    "Receta"
+  ],
+  "Registry login": [
+    "Login do registry",
+    "Login del registry"
+  ],
+  "remove a file or folder": [
+    "remover um arquivo ou pasta",
+    "eliminar un archivo o carpeta"
+  ],
+  "remove images nothing uses; without all, only when the disk is fuller than the server allows": [
+    "remover imagens que nada usa; sem todas, só quando o disco passa do limite do servidor",
+    "eliminar imágenes que nada usa; sin todas, solo cuando el disco pasa el límite del servidor"
+  ],
+  "Restart": [
+    "Reiniciar",
+    "Reiniciar"
+  ],
+  "Retries": [
+    "Tentativas",
+    "Reintentos"
+  ],
+  "rolling (new copies first) or recreate (old ones go first)": [
+    "rolling (cópias novas primeiro) ou recreate (as antigas saem primeiro)",
+    "rolling (copias nuevas primero) o recreate (las antiguas salen primero)"
+  ],
+  "rotate its log at this size": [
+    "trocar de arquivo de log neste tamanho",
+    "rotar su log en este tamaño"
+  ],
+  "Run": [
+    "Execução",
+    "Ejecución"
+  ],
+  "run a command in it and show the output": [
+    "executar um comando nele e mostrar a saída",
+    "ejecutar un comando en él y mostrar la salida"
+  ],
+  "Runs kept": [
+    "Execuções guardadas",
+    "Ejecuciones guardadas"
+  ],
+  "Schedule": [
+    "Agenda",
+    "Horario"
+  ],
+  "seconds it gets to stop before it is killed": [
+    "segundos que ele tem para parar antes de ser encerrado à força",
+    "segundos que tiene para detenerse antes de ser terminado a la fuerza"
+  ],
+  "send a request through it and show the answer": [
+    "enviar uma requisição por ela e mostrar a resposta",
+    "enviar una solicitud a través de ella y mostrar la respuesta"
+  ],
+  "send a signal to its program (SIGHUP to reload, SIGUSR1…)": [
+    "enviar um sinal ao programa (SIGHUP para recarregar, SIGUSR1…)",
+    "enviar una señal a su programa (SIGHUP para recargar, SIGUSR1…)"
+  ],
+  "send an HTTP request to it from inside and show the answer": [
+    "enviar uma requisição HTTP a ele por dentro e mostrar a resposta",
+    "enviarle una solicitud HTTP desde dentro y mostrar la respuesta"
+  ],
+  "show its output (follow to keep watching)": [
+    "mostrar a saída dele (acompanhar para continuar vendo)",
+    "mostrar su salida (seguir para continuar viendo)"
+  ],
+  "Signal": [
+    "Sinal",
+    "Señal"
+  ],
+  "signal sent first to stop it (SIGTERM)": [
+    "sinal enviado primeiro para pará-lo (SIGTERM)",
+    "señal enviada primero para detenerlo (SIGTERM)"
+  ],
+  "Since": [
+    "Desde",
+    "Desde"
+  ],
+  "Size limit (MB)": [
+    "Tamanho máximo (MB)",
+    "Tamaño máximo (MB)"
+  ],
+  "start a run now": [
+    "iniciar uma execução agora",
+    "iniciar una ejecución ahora"
+  ],
+  "turn it on again, as it was": [
+    "ligar de novo, como estava",
+    "encenderlo de nuevo, como estaba"
+  ],
+  "wait until it works (every copy of its last version ready), or say why it does not": [
+    "esperar até funcionar (todas as cópias da última versão prontas), ou dizer por que não funciona",
+    "esperar hasta que funcione (todas las copias de su última versión listas), o decir por qué no funciona"
+  ],
+  "how long to wait at most, in seconds (600)": [
+    "quanto tempo esperar no máximo, em segundos (600)",
+    "cuánto esperar como máximo, en segundos (600)"
+  ],
+  "stop a run": [
+    "parar uma execução",
+    "detener una ejecución"
+  ],
+  "stop a run after this long (3600)": [
+    "parar uma execução depois desse tempo (3600)",
+    "detener una ejecución después de este tiempo (3600)"
+  ],
+  "turn it off: it uses no memory or processor and nobody reaches it; its volumes stay, and start turns it on again": [
+    "desligar: não usa memória nem processador e ninguém chega a ele; os volumes ficam, e Ligar traz de volta",
+    "apagarlo: no usa memoria ni procesador y nadie llega a él; sus volúmenes se quedan, y Encender lo trae de vuelta"
+  ],
+  "Stop signal": [
+    "Sinal de parada",
+    "Señal de parada"
+  ],
+  "stop the build in progress": [
+    "parar o build em andamento",
+    "detener el build en curso"
+  ],
+  "Stopped": [
+    "Parado",
+    "Detenido"
+  ],
+  "the command": [
+    "o comando",
+    "el comando"
+  ],
+  "the command, replacing the image's": [
+    "o comando, no lugar do da imagem",
+    "el comando, en lugar del de la imagen"
+  ],
+  "the file": [
+    "o arquivo",
+    "el archivo"
+  ],
+  "the file or folder": [
+    "o arquivo ou pasta",
+    "el archivo o carpeta"
+  ],
+  "the folder (default /)": [
+    "a pasta (padrão /)",
+    "la carpeta (predeterminado /)"
+  ],
+  "the folder COPY reads: {volume, path}, and {dockerfile} to use one kept there": [
+    "a pasta que o COPY lê: {volume, path}, e {dockerfile} para usar um guardado lá",
+    "la carpeta que lee COPY: {volume, path}, y {dockerfile} para usar uno guardado allí"
+  ],
+  "the folder it starts in (/app)": [
+    "a pasta em que começa (/app)",
+    "la carpeta en la que empieza (/app)"
+  ],
+  "the image to run (nginx:1.27-alpine, or one built here)": [
+    "a imagem a executar (nginx:1.27-alpine, ou uma gerada aqui)",
+    "la imagen a ejecutar (nginx:1.27-alpine, o una generada aquí)"
+  ],
+  "the last build's output": [
+    "a saída do último build",
+    "la salida del último build"
+  ],
+  "the most it may hold in MB (0: no limit); over it, what writes to the volume stops until it fits": [
+    "o máximo que ele pode guardar, em MB (0: sem limite); acima disso, quem grava no volume para até caber de novo",
+    "lo máximo que puede guardar, en MB (0: sin límite); por encima, lo que escribe en el volumen se detiene hasta que quepa"
+  ],
+  "the network: default, a network's name, or none": [
+    "a rede: default, o nome de uma rede, ou none",
+    "la red: default, el nombre de una red, o none"
+  ],
+  "the new name (myapp:stable)": [
+    "o novo nome (meuapp:stable)",
+    "el nuevo nombre (miapp:stable)"
+  ],
+  "the path (default /)": [
+    "o caminho (padrão /)",
+    "la ruta (predeterminado /)"
+  ],
+  "the path to try": [
+    "o caminho a testar",
+    "la ruta a probar"
+  ],
+  "the port (default: the first)": [
+    "a porta (padrão: a primeira)",
+    "el puerto (predeterminado: el primero)"
+  ],
+  "the program, replacing the image's; command then gives its arguments": [
+    "o programa, no lugar do da imagem; o comando passa a dar os argumentos",
+    "el programa, en lugar del de la imagen; el comando da entonces sus argumentos"
+  ],
+  "the registry login to pull the image with, by its name (default: the workspace's for that registry)": [
+    "o login de registry para baixar a imagem, pelo nome (padrão: o do workspace para aquele registry)",
+    "el login de registry para descargar la imagen, por su nombre (predeterminado: el del espacio de trabajo para ese registry)"
+  ],
+  "the registry login to pull with, by its name (default: the workspace's for that registry)": [
+    "o login de registry para baixar, pelo nome (padrão: o do workspace para aquele registry)",
+    "el login de registry para descargar, por su nombre (predeterminado: el del espacio de trabajo para ese registry)"
+  ],
+  "the request body": [
+    "o corpo da requisição",
+    "el cuerpo de la solicitud"
+  ],
+  "the requests that came in through it, newest first": [
+    "as requisições que entraram por ela, as mais novas primeiro",
+    "las solicitudes que entraron por ella, las más nuevas primero"
+  ],
+  "the run (default: every running one)": [
+    "a execução (padrão: todas as que estão rodando)",
+    "la ejecución (predeterminado: todas las que están corriendo)"
+  ],
+  "the run (default: the last)": [
+    "a execução (padrão: a última)",
+    "la ejecución (predeterminado: la última)"
+  ],
+  "the signal: SIGHUP, HUP or 1": [
+    "o sinal: SIGHUP, HUP ou 1",
+    "la señal: SIGHUP, HUP o 1"
+  ],
+  "the user it runs as (1000, 1000:1000 or a name of the image)": [
+    "o usuário com que roda (1000, 1000:1000 ou um nome da imagem)",
+    "el usuario con que se ejecuta (1000, 1000:1000 o un nombre de la imagen)"
+  ],
+  "the version (default: the one before)": [
+    "a versão (padrão: a anterior)",
+    "la versión (predeterminado: la anterior)"
+  ],
+  "Time limit (s)": [
+    "Tempo máximo (s)",
+    "Tiempo máximo (s)"
+  ],
+  "Time to stop (s)": [
+    "Tempo para parar (s)",
+    "Tiempo para detenerse (s)"
+  ],
+  "Update deadline (s)": [
+    "Prazo da atualização (s)",
+    "Plazo de la actualización (s)"
+  ],
+  "Update strategy": [
+    "Estratégia de atualização",
+    "Estrategia de actualización"
+  ],
+  "User": [
+    "Usuário",
+    "Usuario"
+  ],
+  "values and files that are not secret, shared by containers as variables or files": [
+    "valores e arquivos que não são secretos, usados pelos contêineres como variáveis ou arquivos",
+    "valores y archivos que no son secretos, usados por los contenedores como variables o archivos"
+  ],
+  "values kept encrypted (passwords, keys), given to containers as variables or files; shown by key, never by value": [
+    "valores guardados criptografados (senhas, chaves), entregues aos contêineres como variáveis ou arquivos; mostrados pela chave, nunca pelo valor",
+    "valores guardados cifrados (contraseñas, claves), entregados a los contenedores como variables o archivos; se muestran por clave, nunca por valor"
+  ],
+  "variables: NAME=value, or a key of a secret or config ({secret: db, key: password})": [
+    "variáveis: NOME=valor, ou uma chave de um secret ou config ({secret: db, key: password})",
+    "variables: NOMBRE=valor, o una clave de un secret o config ({secret: db, key: password})"
+  ],
+  "Version": [
+    "Versão",
+    "Versión"
+  ],
+  "Volumes": [
+    "Volumes",
+    "Volúmenes"
+  ],
+  "what happened to it lately": [
+    "o que aconteceu com ele recentemente",
+    "lo que le pasó últimamente"
+  ],
+  "what it holds": [
+    "o que ele contém",
+    "lo que contiene"
+  ],
+  "When a run is still going": [
+    "Se uma execução ainda está rodando",
+    "Si una ejecución sigue en curso"
+  ],
+  "With what is inside": [
+    "Com o que há dentro",
+    "Con lo que contiene"
+  ],
+  "Without cache": [
+    "Sem cache",
+    "Sin caché"
+  ],
+  "Working folder": [
+    "Pasta de trabalho",
+    "Carpeta de trabajo"
+  ],
+  "write a file": [
+    "escrever um arquivo",
+    "escribir un archivo"
+  ],
+  "show a file (up to 256 KiB; a file that is not text comes as base64)": [
+    "mostrar um arquivo (até 256 KiB; um arquivo que não é texto vem em base64)",
+    "mostrar un archivo (hasta 256 KiB; un archivo que no es texto llega en base64)"
+  ],
+  "text or base64 (default: text when it is text)": [
+    "texto ou base64 (padrão: texto quando for texto)",
+    "texto o base64 (por defecto: texto cuando es texto)"
+  ],
+  "text (default) or base64, for a file that is not text": [
+    "texto (padrão) ou base64, para um arquivo que não é texto",
+    "texto (por defecto) o base64, para un archivo que no es texto"
+  ],
+  "Encoding": [
+    "Codificação",
+    "Codificación"
+  ],
+  "Generated keys": [
+    "Chaves geradas",
+    "Claves generadas"
+  ],
+  "keys that get a random value (32 letters and digits) while they have none: a password nobody has to choose, see or write down": [
+    "chaves que recebem um valor aleatório (32 letras e dígitos) enquanto não têm um: uma senha que ninguém precisa escolher, ver ou anotar",
+    "claves que reciben un valor aleatorio (32 letras y dígitos) mientras no tienen uno: una contraseña que nadie tiene que elegir, ver ni anotar"
+  ],
+  "Sleep when idle (min)": [
+    "Dormir sem uso (min)",
+    "Dormir sin uso (min)"
+  ],
+  "read its host names and published lists again now": [
+    "ler de novo agora os nomes e as listas publicadas",
+    "leer de nuevo ahora los nombres y las listas publicadas"
+  ],
+  "Addresses and ranges": [
+    "Endereços e faixas",
+    "Direcciones y rangos"
+  ],
+  "addresses and ranges typed in (203.0.113.7, 10.0.0.0/8, 2001:db8::/32)": [
+    "endereços e faixas digitados (203.0.113.7, 10.0.0.0/8, 2001:db8::/32)",
+    "direcciones y rangos escritos (203.0.113.7, 10.0.0.0/8, 2001:db8::/32)"
+  ],
+  "Host names": [
+    "Nomes de host",
+    "Nombres de host"
+  ],
+  "names whose addresses are in the list, looked up again now and then (an address that changes, kept at a dynamic DNS name)": [
+    "nomes cujos endereços entram na lista, consultados de novo de tempos em tempos (um endereço que muda, mantido num nome de DNS dinâmico)",
+    "nombres cuyas direcciones entran en la lista, consultados de nuevo cada cierto tiempo (una dirección que cambia, mantenida en un nombre de DNS dinámico)"
+  ],
+  "Read again every (min)": [
+    "Ler de novo a cada (min)",
+    "Leer de nuevo cada (min)"
+  ],
+  "how often host names and published lists are read again (60; 5 to 10080)": [
+    "de quanto em quanto tempo os nomes e as listas publicadas são lidos de novo (60; de 5 a 10080)",
+    "cada cuánto se leen de nuevo los nombres y las listas publicadas (60; de 5 a 10080)"
+  ],
+  "Published lists": [
+    "Listas publicadas",
+    "Listas publicadas"
+  ],
+  "addresses that publish a list, one address or range per line (a provider's own list of its ranges)": [
+    "endereços que publicam uma lista, um endereço ou faixa por linha (a lista que um provedor publica das próprias faixas)",
+    "direcciones que publican una lista, una dirección o rango por línea (la lista que un proveedor publica de sus propios rangos)"
+  ],
+  "a named list of addresses for firewalls: typed in, resolved from host names or fetched from an address that publishes them, and kept current": [
+    "uma lista de endereços com nome, para os firewalls: digitados, resolvidos de nomes de host ou buscados de um endereço que os publica, e mantida em dia",
+    "una lista de direcciones con nombre, para los firewalls: escritas, resueltas de nombres de host o traídas de una dirección que las publica, y mantenida al día"
+  ],
+  "Allowed visitors": [
+    "Visitantes permitidos",
+    "Visitantes permitidos"
+  ],
+  "visitors let in; addresses, ranges or names of addresses lists; empty: everyone not denied": [
+    "visitantes que entram; endereços, faixas ou nomes de listas de endereços; vazio: todos os que não foram negados",
+    "visitantes que entran; direcciones, rangos o nombres de listas de direcciones; vacío: todos los no denegados"
+  ],
+  "Denied visitors": [
+    "Visitantes negados",
+    "Visitantes denegados"
+  ],
+  "visitors refused, whatever is allowed; addresses, ranges or names of addresses lists": [
+    "visitantes recusados, não importa o que esteja permitido; endereços, faixas ou nomes de listas de endereços",
+    "visitantes rechazados, sin importar lo permitido; direcciones, rangos o nombres de listas de direcciones"
+  ],
+  "Mode": [
+    "Modo",
+    "Modo"
+  ],
+  "enforce (refuse) or observe (refuse nothing and record what would be refused, to try a rule first)": [
+    "enforce (recusar) ou observe (não recusar nada e registrar o que seria recusado, para testar uma regra antes)",
+    "enforce (rechazar) u observe (no rechazar nada y registrar lo que se rechazaría, para probar una regla antes)"
+  ],
+  "Must come through": [
+    "Precisa vir por",
+    "Debe venir por"
+  ],
+  "the connection itself must come from these (a proxy in front of the server); addresses, ranges or names of addresses lists; empty: from anywhere": [
+    "a conexão em si precisa vir destes (um proxy na frente do servidor); endereços, faixas ou nomes de listas de endereços; vazio: de qualquer lugar",
+    "la conexión en sí debe venir de estos (un proxy delante del servidor); direcciones, rangos o nombres de listas de direcciones; vacío: de cualquier lugar"
+  ],
+  "Copy": [
+    "Cópia",
+    "Copia"
+  ],
+  "a folder that outlives the containers that use it": [
+    "uma pasta que continua existindo depois dos contêineres que a usam",
+    "una carpeta que sigue existiendo después de los contenedores que la usan"
+  ],
+  "a program kept running, in one or more copies replaced a few at a time on every change; others reach it at NAME:PORT, and a domain leads people to it": [
+    "um programa mantido rodando, em uma ou mais cópias trocadas aos poucos a cada mudança; os outros chegam a ele por NOME:PORTA, e um domínio leva as pessoas até ele",
+    "un programa que se mantiene en marcha, en una o más copias reemplazadas de a poco en cada cambio; los demás llegan a él por NOMBRE:PUERTO, y un dominio lleva a las personas hasta él"
+  ],
+  "folders kept when it is replaced: name:/path, name:/path:ro, or only /path (or {path, sizeMb}) for a volume of its own": [
+    "pastas mantidas quando ele é trocado: nome:/caminho, nome:/caminho:ro, ou só /caminho (ou {path, sizeMb}) para um volume só dele",
+    "carpetas que se mantienen al reemplazarlo: nombre:/ruta, nombre:/ruta:ro, o solo /ruta (o {path, sizeMb}) para un volumen propio"
+  ],
+  "volumes with the files a run needs or leaves, made before (capibox volume create data): data:/path, or data:/path:ro to only read": [
+    "volumes com os arquivos que uma execução precisa ou deixa, criados antes: dados:/caminho, ou dados:/caminho:ro para só ler",
+    "volúmenes con los archivos que una ejecución necesita o deja, creados antes: datos:/ruta, o datos:/ruta:ro para solo leer"
+  ],
+  "freeze its copies: every process stops where it is until resume (checks wait meanwhile)": [
+    "congela as cópias: cada processo para onde está até retomar (as verificações esperam)",
+    "congela las copias: cada proceso se detiene donde está hasta reanudar (las comprobaciones esperan)"
+  ],
+  "how many run at once (1)": [
+    "quantas rodam ao mesmo tempo (1)",
+    "cuántas corren a la vez (1)"
+  ],
+  "how to tell that it works: a path (/health), or checks {readiness, liveness, startup}, each {path, port} or {command}": [
+    "como saber que funciona: um caminho (/health), ou verificações {readiness, liveness, startup}, cada uma {path, port} ou {command}",
+    "cómo saber que funciona: una ruta (/health), o comprobaciones {readiness, liveness, startup}, cada una {path, port} o {command}"
+  ],
+  "in this copy (default: the first ready one)": [
+    "nesta cópia (padrão: a primeira pronta)",
+    "en esta copia (por defecto: la primera lista)"
+  ],
+  "its ports: 80, or {port: 80, targetPort: 8080} to reach another port of the containers": [
+    "as portas dele: 80, ou {port: 80, targetPort: 8080} para alcançar outra porta dos contêineres",
+    "sus puertos: 80, o {port: 80, targetPort: 8080} para alcanzar otro puerto de los contenedores"
+  ],
+  "keep it turned off: no memory or processor, its volumes stay": [
+    "mantê-lo desligado: sem usar memória nem processador, os volumes ficam",
+    "mantenerlo apagado: sin usar memoria ni procesador, los volúmenes quedan"
+  ],
+  "let paused copies go on from where they stopped": [
+    "deixa as cópias pausadas continuarem de onde pararam",
+    "deja que las copias pausadas sigan desde donde se detuvieron"
+  ],
+  "minutes without a connection after which it sleeps (no copies) until the next one wakes it; 0: never. Counts what comes from outside and from forwarded ports, not containers talking to each other": [
+    "minutos sem conexão até ele dormir (nenhuma cópia), e a próxima o acorda; 0: nunca. Conta o que vem de fora e das portas encaminhadas, não contêineres falando entre si",
+    "minutos sin conexión hasta que duerme (sin copias), y la próxima lo despierta; 0: nunca. Cuenta lo que llega de fuera y de los puertos reenviados, no contenedores hablando entre sí"
+  ],
+  "more containers beside it, reached on localhost: [{name, image, command, env, volumes, once}]; once: runs to the end before the main container (prepares data), otherwise beside it (its end ends the copy)": [
+    "mais contêineres ao lado dele, alcançados em localhost: [{name, image, command, env, volumes, once}]; once: roda até o fim antes do principal (prepara dados), senão roda ao lado (se ele termina, a cópia termina)",
+    "más contenedores a su lado, accesibles en localhost: [{name, image, command, env, volumes, once}]; once: corre hasta el final antes del principal (prepara datos), si no corre a su lado (si termina, la copia termina)"
+  ],
+  "name servers to ask instead of the workspace's (1.1.1.1); names of other containers are then not answered": [
+    "servidores de nomes a consultar no lugar dos do workspace (1.1.1.1); os nomes dos outros contêineres deixam de responder",
+    "servidores de nombres a consultar en lugar de los del espacio de trabajo (1.1.1.1); los nombres de otros contenedores dejan de responder"
+  ],
+  "one name for several containers: it reaches every container with some labels; a container with a port has one of its own (http://api:8080 inside the workspace)": [
+    "um nome para vários contêineres: alcança todo contêiner com certos rótulos; um contêiner com porta já tem o seu (http://api:8080 dentro do workspace)",
+    "un nombre para varios contenedores: alcanza todo contenedor con ciertas etiquetas; un contenedor con puerto ya tiene el suyo (http://api:8080 dentro del espacio de trabajo)"
+  ],
+  "only this copy": [
+    "só esta cópia",
+    "solo esta copia"
+  ],
+  "replace its copies with new ones": [
+    "troca as cópias por novas",
+    "reemplaza las copias por nuevas"
+  ],
+  "start it again when it ends: always (default), on-failure or never": [
+    "iniciar de novo quando terminar: always (padrão), on-failure ou never",
+    "iniciarlo de nuevo cuando termina: always (por defecto), on-failure o never"
+  ],
+  "the container it comes with (container/api); only services that come with one": [
+    "o contêiner com que ele vem (container/api); só nos services que vêm com um",
+    "el contenedor con el que viene (container/api); solo en los services que vienen con uno"
+  ],
+  "the labels of the containers it reaches (app=web)": [
+    "os rótulos dos contêineres que ele alcança (app=web)",
+    "las etiquetas de los contenedores que alcanza (app=web)"
+  ],
+  "the port the program listens on (8080), or a list; others reach it at NAME:PORT": [
+    "a porta em que o programa escuta (8080), ou uma lista; os outros chegam a ele por NOME:PORTA",
+    "el puerto en el que escucha el programa (8080), o una lista; los demás llegan a él por NOMBRE:PUERTO"
+  ],
+  "who came in through its published ports, newest first": [
+    "quem entrou pelas portas publicadas, do mais novo ao mais antigo",
+    "quién entró por los puertos publicados, del más nuevo al más antiguo"
+  ],
+  "Published port": [
+    "Porta publicada",
+    "Puerto publicado"
+  ],
+  "a port of the server that leads to it, for programs outside that are not a browser: 30432:5432 (server:container), or one number for both. A server opens ports 30000 to 30999 unless its settings say others; empty: none": [
+    "uma porta do servidor que leva até ele, para programas de fora que não são um navegador: 30432:5432 (servidor:contêiner), ou um número só para as duas. O servidor abre as portas 30000 a 30999, a não ser que as configurações dele digam outras; vazio: nenhuma",
+    "un puerto del servidor que lleva hasta él, para programas de fuera que no son un navegador: 30432:5432 (servidor:contenedor), o un solo número para los dos. El servidor abre los puertos 30000 a 30999, salvo que sus ajustes digan otros; vacío: ninguno"
+  ],
+  "requests, errors, bytes and time of each domain": [
+    "requisições, erros, bytes e tempo de cada domínio",
+    "solicitudes, errores, bytes y tiempo de cada dominio"
+  ],
+  "the container it leads to, by name (site), or one for each path ({/: site, /api: api}); empty: kept for later": [
+    "o contêiner para onde ele leva, pelo nome (site), ou um para cada caminho ({/: site, /api: api}); vazio: guardado para depois",
+    "el contenedor al que lleva, por nombre (site), o uno para cada ruta ({/: site, /api: api}); vacío: guardado para después"
+  ],
+  "Redirect to": [
+    "Redirecionar para",
+    "Redirigir a"
+  ],
+  "in place of that, the domain its visitors are sent to, with the path they asked for: example.com, for www.example.com. Browsers and search engines take it as permanent": [
+    "no lugar disso, o domínio para onde os visitantes são mandados, com o caminho que pediram: example.com, para www.example.com. Navegadores e buscadores tratam como definitivo",
+    "en lugar de eso, el dominio al que se manda a los visitantes, con la ruta que pidieron: example.com, para www.example.com. Navegadores y buscadores lo toman como definitivo"
+  ],
+  "an address on the internet: where it leads and who may come in; the workspace that uses a domain owns every name under it": [
+    "um endereço na internet: para onde leva e quem pode entrar; o workspace que usa um domínio é dono de todos os nomes abaixo dele",
+    "una dirección en internet: adónde lleva y quién puede entrar; el espacio de trabajo que usa un dominio es dueño de todos los nombres debajo de él"
+  ],
+  "Containers": [
+    "Contêineres",
+    "Contenedores"
+  ],
+  "the containers whose published ports it covers": [
+    "os contêineres cujas portas publicadas ele cobre",
+    "los contenedores cuyos puertos publicados cubre"
+  ],
+  "Domains": [
+    "Domínios",
+    "Dominios"
+  ],
+  "the domains it covers (shop.example.com, or shop.example.com/admin for one path); with no domains and no containers it covers everything": [
+    "os domínios que ele cobre (loja.exemplo.com, ou loja.exemplo.com/admin para um caminho); sem domínios nem contêineres, cobre tudo",
+    "los dominios que cubre (tienda.ejemplo.com, o tienda.ejemplo.com/admin para una ruta); sin dominios ni contenedores, lo cubre todo"
+  ],
+  "who may come in from outside, for many domains and published ports at once: by the visitor's address and by where the connection comes from. It never covers capibox's own pages or its management port": [
+    "quem pode entrar de fora, para vários domínios e portas publicadas de uma vez: pelo endereço do visitante e por onde a conexão chega. Nunca cobre as páginas do próprio capibox nem a porta de gerenciamento",
+    "quién puede entrar desde fuera, para varios dominios y puertos publicados a la vez: por la dirección del visitante y por dónde llega la conexión. Nunca cubre las páginas del propio capibox ni su puerto de gestión"
+  ],
+  "the ready structures a container can be made from": [
+    "os modelos prontos com que um contêiner pode ser criado",
+    "las estructuras listas con las que se puede crear un contenedor"
+  ],
+  "Disk (MB)": [
+    "Disco (MB)",
+    "Disco (MB)"
+  ],
+  "how much each volume of its own may hold, in MB (0: no limit)": [
+    "quanto cabe em cada volume próprio dele, em MB (0: sem limite)",
+    "cuánto cabe en cada volumen propio, en MB (0: sin límite)"
+  ],
+  "How to open it": [
+    "Como abrir",
+    "Cómo abrirlo"
+  ],
+  "how to open what it runs (a database): address, user, database and password, for who manages secrets": [
+    "como abrir o que ele roda (um banco): endereço, usuário, banco e senha, para quem gerencia secrets",
+    "cómo abrir lo que ejecuta (una base de datos): dirección, usuario, base de datos y contraseña, para quien gestiona secrets"
+  ],
+  "how to open what it runs, so other containers and programs use it by its name: {type: postgres, user, database, secret, key}; templates write it": [
+    "como abrir o que ele roda, para que outros contêineres e programas o usem pelo nome: {type: postgres, user, database, secret, key}; os modelos escrevem isto",
+    "cómo abrir lo que ejecuta, para que otros contenedores y programas lo usen por su nombre: {type: postgres, user, database, secret, key}; las plantillas lo escriben"
+  ],
+  "Template": [
+    "Modelo",
+    "Plantilla"
+  ],
+  "a ready structure that fills in what is left out: postgres, mariadb, wordpress… (capibox container templates lists them); what it writes is then the container's own": [
+    "uma estrutura pronta que preenche o que ficou em branco: postgres, mariadb, wordpress… (capibox container templates lista todas); o que ela escreve passa a ser do contêiner",
+    "una estructura lista que rellena lo que falta: postgres, mariadb, wordpress… (capibox container templates las lista); lo que escribe pasa a ser del contenedor"
+  ],
+  "Uses": [
+    "Usa",
+    "Usa"
+  ],
+  "what the template asks for: database=db, the container that is its database": [
+    "o que o modelo pede: database=db, o contêiner que é o banco dele",
+    "lo que pide la plantilla: database=db, el contenedor que es su base de datos"
+  ],
+  "whether it works: the path a visitor takes (domain, HTTPS, firewall, copies), and where it breaks the cause and what solves it": [
+    "se funciona: o caminho que um visitante faz (domínio, HTTPS, firewall, cópias) e, onde ele quebra, a causa e o que resolve",
+    "si funciona: el camino que hace un visitante (dominio, HTTPS, firewall, copias) y, donde se rompe, la causa y lo que lo resuelve"
+  ],
+  "a MySQL database, with its files kept and a password made for it": [
+    "um banco MySQL, com os arquivos guardados e uma senha criada para ele",
+    "una base de datos MySQL, con sus archivos guardados y una contraseña creada para ella"
+  ],
+  "a PostgreSQL database, with its files kept and a password made for it": [
+    "um banco PostgreSQL, com os arquivos guardados e uma senha criada para ele",
+    "una base de datos PostgreSQL, con sus archivos guardados y una contraseña creada para ella"
+  ],
+  "a MariaDB database, with its files kept and a password made for it": [
+    "um banco MariaDB, com os arquivos guardados e uma senha criada para ele",
+    "una base de datos MariaDB, con sus archivos guardados y una contraseña creada para ella"
+  ],
+  "values kept in memory and on disk, for caches and queues; with a password made for it": [
+    "valores guardados na memória e no disco, para caches e filas; com uma senha criada para ele",
+    "valores guardados en memoria y en disco, para cachés y colas; con una contraseña creada para él"
+  ],
+  "a WordPress site, with its files kept; it asks for the container that is its database": [
+    "um site WordPress, com os arquivos guardados; ele pede o contêiner que é o banco dele",
+    "un sitio WordPress, con sus archivos guardados; pide el contenedor que es su base de datos"
+  ],
+  "the container that is its MariaDB or MySQL database": [
+    "o contêiner que é o banco MariaDB ou MySQL dele",
+    "el contenedor que es su base de datos MariaDB o MySQL"
+  ],
+  "the login of a private image registry, used when an image of the workspace comes from there": [
+    "o login de um registry privado de imagens, usado quando uma imagem do workspace vem de lá",
+    "el login de un registry privado de imágenes, usado cuando una imagen del espacio de trabajo viene de allí"
+  ],
+  "Registry address": [
+    "Endereço do registry",
+    "Dirección del registry"
+  ],
+  "the registry's address (ghcr.io, registry.example.com:5000, or docker.io)": [
+    "o endereço do registry (ghcr.io, registry.example.com:5000 ou docker.io)",
+    "la dirección del registry (ghcr.io, registry.example.com:5000 o docker.io)"
+  ],
+  "User name": [
+    "Usuário",
+    "Usuario"
+  ],
+  "the user to sign in as": [
+    "o usuário com que entrar",
+    "el usuario con el que entrar"
+  ],
+  "Password or token": [
+    "Senha ou token",
+    "Contraseña o token"
+  ],
+  "the password or access token; kept encrypted and never shown again": [
+    "a senha ou o token de acesso; guardado com criptografia e nunca mais mostrado",
+    "la contraseña o el token de acceso; se guarda cifrado y no se vuelve a mostrar"
+  ],
+  "variables for this run only: NAME=value, over the job's own": [
+    "variáveis só para esta execução: NOME=valor, por cima das do job",
+    "variables solo para esta ejecución: NOMBRE=valor, por encima de las del job"
+  ],
+  "wait until a run ends and say how it went": [
+    "esperar uma execução terminar e dizer como foi",
+    "esperar a que termine una ejecución y decir cómo fue"
+  ],
+  "how long to wait (600)": [
+    "quanto tempo esperar (600)",
+    "cuánto tiempo esperar (600)"
+  ],
+  "wait until the build ends and say how it went": [
+    "esperar a construção terminar e dizer como foi",
+    "esperar a que termine la construcción y decir cómo fue"
+  ]
+}

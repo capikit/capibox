@@ -1,0 +1,50 @@
+package app
+
+import (
+	"context"
+	"fmt"
+	"log/slog"
+
+	"github.com/capikit/capibox/internal/config"
+	"github.com/capikit/capibox/internal/infra/gateway"
+	"github.com/capikit/capibox/internal/store"
+)
+
+// systemWorkspace makes sure capibox's own workspace exists and settles the
+// panel's domain: the one that leads to the panel in that workspace, where
+// administrators see and change it like any other; public_host in the
+// configuration only seeds it the first time. A change counts at once
+// (see App.panelHost).
+func systemWorkspace(ctx context.Context, cfg *config.Config, st *store.Store, log *slog.Logger) error {
+	if err := st.EnsureSystemWorkspace(ctx); err != nil {
+		return fmt.Errorf("system workspace: %w", err)
+	}
+	domains := gateway.New(st, gateway.Config{Store: st})
+	host, err := domains.PanelDomain(ctx)
+	if err != nil {
+		return err
+	}
+	if host != "" {
+		if cfg.PublicHost != "" && cfg.PublicHost != host {
+			log.Warn("public_host differs from the domain that leads to the panel in the system workspace; the domain wins",
+				"public_host", cfg.PublicHost, "domain", host)
+		}
+		cfg.PublicHost = host
+		return nil
+	}
+	if cfg.PublicHost == "" {
+		return nil
+	}
+	if err := domains.SeedPanel(ctx, cfg.PublicHost); err != nil {
+		// Another workspace may already have this domain; the setting still works.
+		log.Warn("could not create the panel's domain in the system workspace", "error", err)
+	}
+	return nil
+}
+
+// securePanel says whether requests for the panel's own domain count as HTTPS
+// although secure_cookies is off: capibox serves it over HTTPS. An explicit
+// secure_cookies, true or false, wins.
+func securePanel(cfg *config.Config) bool {
+	return !cfg.SecureCookiesSet && !cfg.SecureCookies
+}
