@@ -10,6 +10,7 @@ const texts = saidTexts as unknown as Record<string, [string, string]>;
 const place = /\{\d\}/;
 const patterns = Object.entries(texts)
 	.filter(([en]) => place.test(en))
+	.sort(([a], [b]) => b.length - a.length) // "there is no volume {1}" is also the beginning of a longer one
 	.map(([en, row]) => ({
 		re: new RegExp('^' + en.split(/\{\d\}/).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('"?(.+?)"?') + '$', 's'),
 		row,
@@ -29,10 +30,9 @@ export function said(message: string, field: string | undefined, locale: Locale)
 	const bare = field && message.startsWith(field + ': ') ? message.slice(field.length + 2) : message;
 	if (field && bare === 'required' && fields[field]) return dict['said.required'][i].replace('{field}', dict[fields[field]][i]);
 	if (texts[bare]) return i ? texts[bare][i - 1] : sentence(bare);
-	if (!i) return message;
 	for (const { re, row, reason } of patterns) {
 		const m = re.exec(bare);
-		if (m) return row[i - 1].replace(/\{(\d)\}/g, (_, k) => (k === reason ? said(m[k], '', locale) : m[k]));
+		if (m) return i ? row[i - 1].replace(/\{(\d)\}/g, (_, k) => (k === reason ? said(m[k], field, locale) : m[k])) : sentence(bare);
 	}
 	return message;
 }

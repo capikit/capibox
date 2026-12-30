@@ -1,4 +1,80 @@
 {
+  "0 (no limit) or more": [
+    "Use 0 (sem limite) ou mais",
+    "Usa 0 (sin límite) o más"
+  ],
+  "a domain does not send its visitors to itself: write another one": [
+    "Um domínio não pode mandar os visitantes para ele mesmo: escreva outro",
+    "Un dominio no puede enviar a los visitantes a sí mismo: escribe otro"
+  ],
+  "a domain leads somewhere (to) or sends its visitors to another one (redirect), not both: leave one of them empty": [
+    "Um domínio leva a um contêiner ou manda os visitantes para outro domínio, não os dois: deixe um dos campos vazio",
+    "Un dominio lleva a un contenedor o envía a los visitantes a otro dominio, no las dos cosas: deja uno de los campos vacío"
+  ],
+  "a domain needs a name, like shop.example.com": [
+    "O domínio precisa de um nome, como shop.example.com",
+    "El dominio necesita un nombre, como shop.example.com"
+  ],
+  "a domain, like example.com or shop.localhost, or *.example.com, without http:// or a port": [
+    "Use um nome de domínio, como example.com, shop.localhost ou *.example.com, sem http:// nem porta",
+    "Usa un nombre de dominio, como example.com, shop.localhost o *.example.com, sin http:// ni puerto"
+  ],
+  "a firewall needs a rule: through, allow or deny": [
+    "O firewall precisa de pelo menos uma regra: quem entra ou quem é barrado",
+    "El firewall necesita al menos una regla: quién entra o quién queda fuera"
+  ],
+  "a list needs addresses: cidrs, hostnames or urls": [
+    "A lista precisa de endereços, nomes de máquinas ou links",
+    "La lista necesita direcciones, nombres de máquinas o enlaces"
+  ],
+  "a list's name cannot be an address": [
+    "O nome de uma lista não pode ser um endereço",
+    "El nombre de una lista no puede ser una dirección"
+  ],
+  "a login for another registry needs its password: give it again": [
+    "Para mudar de registry, escreva a senha de novo",
+    "Para cambiar de registry, escribe la contraseña otra vez"
+  ],
+  "a network's name is up to 32 lowercase letters, digits and dashes": [
+    "O nome de uma rede tem até 32 letras minúsculas, números e traços",
+    "El nombre de una red tiene hasta 32 letras minúsculas, números y guiones"
+  ],
+  "a part of the traffic goes from 0 (none) to 1000": [
+    "Cada parte das visitas vai de 0 (nenhuma) a 1000",
+    "Cada parte de las visitas va de 0 (ninguna) a 1000"
+  ],
+  "a path shares its traffic between 10 containers at most": [
+    "Um caminho divide as visitas entre no máximo 10 contêineres",
+    "Una ruta reparte las visitas entre 10 contenedores como máximo"
+  ],
+  "a path starts with / and has no spaces, ? or #": [
+    "O caminho começa com / e não tem espaços, ? nem #",
+    "La ruta empieza con / y no tiene espacios, ? ni #"
+  ],
+  "a port goes from 1 to 65535": [
+    "As portas vão de 1 a 65535",
+    "Los puertos van de 1 a 65535"
+  ],
+  "a published port leads to one container": [
+    "Uma porta publicada leva a um só contêiner",
+    "Un puerto publicado lleva a un solo contenedor"
+  ],
+  "a user id (1000), id:group (1000:1000) or a name of the image (nobody)": [
+    "Use o número de um usuário (1000), usuário:grupo (1000:1000) ou um nome que a imagem tem (nobody)",
+    "Usa el número de un usuario (1000), usuario:grupo (1000:1000) o un nombre que la imagen tiene (nobody)"
+  ],
+  "a wildcard covers names under a domain of yours, like *.example.com; name each local address (shop.localhost)": [
+    "O asterisco vale para os nomes de um domínio seu, como *.example.com. Endereços locais são escritos um a um (shop.localhost)",
+    "El asterisco vale para los nombres de un dominio tuyo, como *.example.com. Las direcciones locales se escriben una a una (shop.localhost)"
+  ],
+  "an absolute folder, like /app": [
+    "Escreva o caminho completo da pasta, como /app",
+    "Escribe la ruta completa de la carpeta, como /app"
+  ],
+  "an image reference, like nginx:1.27-alpine or ghcr.io/me/app:2": [
+    "Escreva o nome de uma imagem, como nginx:1.27-alpine ou ghcr.io/me/app:2",
+    "Escribe el nombre de una imagen, como nginx:1.27-alpine o ghcr.io/me/app:2"
+  ],
   "an invite lasts from 1 to 30 days": [
     "Um convite vale de 1 a 30 dias",
     "Una invitación vale de 1 a 30 días"
@@ -7,9 +83,85 @@
     "Já existe uma conta com este e-mail",
     "Ya existe una cuenta con este correo"
   ],
+  "another container already publishes port {1} of the server": [
+    "Outro contêiner já publica a porta {1} do servidor",
+    "Otro contenedor ya publica el puerto {1} del servidor"
+  ],
+  "another workspace already builds an image named {1}": [
+    "Outro workspace já constrói uma imagem chamada {1}",
+    "Otro espacio de trabajo ya construye una imagen llamada {1}"
+  ],
+  "at least one container needs a part above 0": [
+    "Pelo menos um contêiner precisa de uma parte maior que 0",
+    "Al menos un contenedor necesita una parte mayor que 0"
+  ],
+  "at most 1 MB in all": [
+    "No máximo 1 MB ao todo",
+    "Como máximo 1 MB en total"
+  ],
+  "at most 200 entries; put more in an addresses list": [
+    "No máximo 200 itens; para mais, use uma lista de endereços",
+    "Como máximo 200 elementos; para más, usa una lista de direcciones"
+  ],
+  "at most 32 labels": [
+    "No máximo 32 rótulos",
+    "Como máximo 32 etiquetas"
+  ],
+  "at most {1} files": [
+    "No máximo {1} arquivos",
+    "Como máximo {1} archivos"
+  ],
+  "at most {1} keys": [
+    "No máximo {1} chaves",
+    "Como máximo {1} claves"
+  ],
+  "between 0 (never sleeps) and 10080 minutes (a week)": [
+    "De 0 (nunca dorme) a 10080 minutos (uma semana)",
+    "De 0 (nunca duerme) a 10080 minutos (una semana)"
+  ],
+  "between 0 (the default, 10 MB) and 1024 MB": [
+    "De 0 (o padrão, 10 MB) a 1024 MB",
+    "De 0 (lo predeterminado, 10 MB) a 1024 MB"
+  ],
+  "between 0 (the default, 10 seconds) and 3600 seconds": [
+    "De 0 (o padrão, 10 segundos) a 3600 segundos",
+    "De 0 (lo predeterminado, 10 segundos) a 3600 segundos"
+  ],
+  "between 0 (the default, 3) and 20 files": [
+    "De 0 (o padrão, 3) a 20 arquivos",
+    "De 0 (lo predeterminado, 3) a 20 archivos"
+  ],
+  "between 0 (the default, 600 seconds) and 86400 seconds": [
+    "De 0 (o padrão, 600 segundos) a 86400 segundos",
+    "De 0 (lo predeterminado, 600 segundos) a 86400 segundos"
+  ],
+  "between 0 and 50": [
+    "De 0 a 50",
+    "De 0 a 50"
+  ],
+  "between 0 and {1}": [
+    "De 0 a {1}",
+    "De 0 a {1}"
+  ],
+  "between 1 and {1} runs": [
+    "De 1 a {1} execuções",
+    "De 1 a {1} ejecuciones"
+  ],
+  "between 1 second and 7 days": [
+    "De 1 segundo a 7 dias",
+    "De 1 segundo a 7 días"
+  ],
+  "caps cannot be negative (0 means no cap)": [
+    "Os limites não podem ser negativos (0 é sem limite)",
+    "Los límites no pueden ser negativos (0 es sin límite)"
+  ],
   "choose admin, editor or viewer": [
     "Escolha administrador, editor ou leitor",
     "Elige administrador, editor o lector"
+  ],
+  "choose one of your workspaces": [
+    "Escolha um dos seus workspaces",
+    "Elige uno de tus espacios de trabajo"
   ],
   "container {1} does not run: {2}": [
     "O contêiner {1} não está rodando: {2}",
@@ -18,6 +170,10 @@
   "container {1} ended by itself: restart it to run it again": [
     "O contêiner {1} terminou sozinho: reinicie-o para rodar de novo",
     "El contenedor {1} terminó solo: reinícialo para que funcione otra vez"
+  ],
+  "container {1} exists: a template fills in the fields of a new one; change its fields, or make another": [
+    "O contêiner {1} já existe, e um modelo só preenche um contêiner novo. Mude os campos dele, ou crie outro",
+    "El contenedor {1} ya existe, y una plantilla solo rellena un contenedor nuevo. Cambia sus campos, o crea otro"
   ],
   "container {1} has 0 copies: edit copies to run it": [
     "O contêiner {1} tem 0 cópias: edite as cópias para ele rodar",
@@ -39,13 +195,61 @@
     "O contêiner {1} está desligado: ligue-o antes",
     "El contenedor {1} está apagado: enciéndelo antes"
   ],
+  "default, none, or the name of a network of the workspace": [
+    "Use default, none ou o nome de uma rede do workspace",
+    "Usa default, none o el nombre de una red del espacio de trabajo"
+  ],
+  "each part of the traffic names its container": [
+    "Escolha o contêiner de cada parte das visitas",
+    "Elige el contenedor de cada parte de las visitas"
+  ],
+  "each volume needs a source and an absolute path in the container": [
+    "Cada volume precisa de um nome e do caminho completo de uma pasta no contêiner, como /data",
+    "Cada volumen necesita un nombre y la ruta completa de una carpeta en el contenedor, como /data"
+  ],
+  "files hold at most {1} MB of text together; use a volume for more": [
+    "Os arquivos somam no máximo {1} MB de texto; para mais, use um volume",
+    "Los archivos suman como máximo {1} MB de texto; para más, usa un volumen"
+  ],
+  "give one of: a recipe, a Dockerfile, or the Dockerfile's place in the files of a volume": [
+    "Escolha um: uma receita, um Dockerfile, ou onde está o Dockerfile nos arquivos de um volume",
+    "Elige uno: una receta, un Dockerfile, o dónde está el Dockerfile en los archivos de un volumen"
+  ],
+  "give the password or access token": [
+    "Informe a senha ou o token de acesso",
+    "Indica la contraseña o el token de acceso"
+  ],
   "give the workspace's exact name to delete it": [
     "Para excluir, escreva o nome exato do workspace",
     "Para eliminarlo, escribe el nombre exacto del espacio de trabajo"
   ],
+  "helper {1}: a name of lowercase letters, digits and dashes, like log-shipper": [
+    "Ajudante {1}: use um nome com letras minúsculas, números e traços, como log-shipper",
+    "Ayudante {1}: usa un nombre con letras minúsculas, números y guiones, como log-shipper"
+  ],
   "invalid e-mail address": [
     "E-mail inválido",
     "Correo no válido"
+  ],
+  "it does not fit: the volume has room for {1} MB more": [
+    "Não cabe: no volume ainda cabem {1} MB",
+    "No cabe: en el volumen todavía caben {1} MB"
+  ],
+  "its files add up to more than {1} MB": [
+    "Os arquivos dele somam mais de {1} MB",
+    "Sus archivos suman más de {1} MB"
+  ],
+  "label {1}: keys and values use letters, digits, '-', '_' and '.' (up to 63)": [
+    "Rótulo {1}: use letras, números, '-', '_' e '.', até 63",
+    "Etiqueta {1}: usa letras, números, '-', '_' y '.', hasta 63"
+  ],
+  "no project {1} in this workspace": [
+    "Não existe o projeto {1} neste workspace",
+    "No existe el proyecto {1} en este espacio de trabajo"
+  ],
+  "no run of this job is in progress": [
+    "Nenhuma execução deste job está em andamento",
+    "Ninguna ejecución de este job está en curso"
   ],
   "no user with this e-mail; ask an administrator to create the account first": [
     "Ninguém neste servidor tem este e-mail. Peça antes a um administrador para criar a conta",
@@ -63,6 +267,14 @@
     "Isto não existe mais",
     "Esto ya no existe"
   ],
+  "nothing to apply": [
+    "Não há nada para aplicar",
+    "No hay nada que aplicar"
+  ],
+  "only a container that always starts again sleeps when idle": [
+    "Só um contêiner que sempre reinicia pode dormir quando não é usado",
+    "Solo un contenedor que siempre se reinicia puede dormir cuando no se usa"
+  ],
   "only a person signed in to the panel can make or unmake an administrator": [
     "Só alguém que entrou no painel pode tornar outra pessoa administradora ou tirar esse papel dela",
     "Solo alguien que inició sesión en el panel puede nombrar administradora a otra persona o quitarle ese rol"
@@ -79,6 +291,10 @@
     "Só o dono do workspace pode fazer isto",
     "Solo el propietario del espacio de trabajo puede hacer esto"
   ],
+  "only the system workspace has the domain of capibox's panel": [
+    "Só o workspace do sistema tem o domínio do painel do capibox",
+    "Solo el espacio de trabajo del sistema tiene el dominio del panel de capibox"
+  ],
   "part of {1} is a file, not a folder": [
     "Parte de {1} é um arquivo, não uma pasta",
     "Parte de {1} es un archivo, no una carpeta"
@@ -91,13 +307,53 @@
     "A senha é longa demais",
     "La contraseña es demasiado larga"
   ],
+  "port {1} is listed twice": [
+    "A porta {1} aparece duas vezes",
+    "El puerto {1} aparece dos veces"
+  ],
+  "port {1} is there twice": [
+    "A porta {1} aparece duas vezes",
+    "El puerto {1} aparece dos veces"
+  ],
+  "ports go from 1 to 65535": [
+    "As portas vão de 1 a 65535",
+    "Los puertos van de 1 a 65535"
+  ],
+  "say the registry's address: ghcr.io, registry.example.com:5000 or docker.io": [
+    "Diga o endereço do registry: ghcr.io, registry.example.com:5000 ou docker.io",
+    "Indica la dirección del registry: ghcr.io, registry.example.com:5000 o docker.io"
+  ],
+  "say the user to sign in as": [
+    "Diga o usuário que entra no registry",
+    "Indica el usuario que entra en el registry"
+  ],
+  "say what it leads to": [
+    "Diga para onde ele leva",
+    "Di a dónde lleva"
+  ],
+  "say what to run": [
+    "Diga o que executar",
+    "Di qué ejecutar"
+  ],
   "say who the invite is for (up to 200 characters)": [
     "Diga para quem é o convite (até 200 caracteres)",
     "Di para quién es la invitación (hasta 200 caracteres)"
   ],
+  "set the image, e.g. alpine:3.20": [
+    "Diga a imagem, como alpine:3.20",
+    "Indica la imagen, como alpine:3.20"
+  ],
+  "set the image, e.g. nginx:1.27-alpine": [
+    "Diga a imagem, como nginx:1.27-alpine",
+    "Indica la imagen, como nginx:1.27-alpine"
+  ],
   "setup was already completed; sign in instead": [
     "A configuração inicial já foi feita. Entre com a sua conta",
     "La configuración inicial ya se hizo. Inicia sesión con tu cuenta"
+  ],
+  "several copies always start again; use one copy, or a job, for a program that ends": [
+    "Várias cópias sempre reiniciam. Para um programa que termina, use uma cópia só ou um job",
+    "Varias copias siempre se reinician. Para un programa que termina, usa una sola copia o un job"
   ],
   "sign in to continue": [
     "Entre na sua conta para continuar",
@@ -107,9 +363,53 @@
     "Algo deu errado. Veja os logs do servidor",
     "Algo salió mal. Revisa los registros del servidor"
   ],
+  "the archive has more than {1} files": [
+    "O arquivo compactado tem mais de {1} arquivos",
+    "El archivo comprimido tiene más de {1} archivos"
+  ],
+  "the container listens on no port {1}: write it in port too": [
+    "O contêiner não atende na porta {1}: escreva essa porta também no campo da porta",
+    "El contenedor no atiende en el puerto {1}: escribe ese puerto también en el campo del puerto"
+  ],
+  "the container {1} says no port: set the one its program listens on (port: 8080)": [
+    "O contêiner {1} não diz a porta. Preencha nele a porta em que o programa atende, como 8080",
+    "El contenedor {1} no dice el puerto. Indica en él el puerto en el que atiende el programa, como 8080"
+  ],
+  "the default network always exists": [
+    "A rede default sempre existe: escolha outro nome",
+    "La red default siempre existe: elige otro nombre"
+  ],
   "the disk of the server is full": [
     "O disco do servidor está cheio",
     "El disco del servidor está lleno"
+  ],
+  "the firewall {1} names the path {2} of this domain: keep the path, or take it out of the firewall first": [
+    "O firewall {1} usa o caminho {2} deste domínio: mantenha o caminho, ou tire-o do firewall antes",
+    "El firewall {1} usa la ruta {2} de este dominio: mantén la ruta, o quítala antes del firewall"
+  ],
+  "the job asks for {1} MB but the workspace may use {2} MB in all": [
+    "O job pede {1} MB, mas o workspace pode usar {2} MB ao todo",
+    "El job pide {1} MB, pero el espacio de trabajo puede usar {2} MB en total"
+  ],
+  "the new name is an image reference, like myapp:stable": [
+    "O nome novo é o de uma imagem, como myapp:stable",
+    "El nombre nuevo es el de una imagen, como myapp:stable"
+  ],
+  "the path must stay inside the volume": [
+    "O caminho precisa ficar dentro do volume",
+    "La ruta tiene que quedar dentro del volumen"
+  ],
+  "the registry login {1} is for {2}, but the image comes from {3}": [
+    "O login {1} é do registry {2}, mas a imagem vem de {3}",
+    "El login {1} es del registry {2}, pero la imagen viene de {3}"
+  ],
+  "the schedule is too long": [
+    "A expressão do horário é longa demais",
+    "La expresión del horario es demasiado larga"
+  ],
+  "the server's own network is only for the system workspace; use default": [
+    "A rede do próprio servidor é só para o workspace do sistema: use a padrão",
+    "La red del propio servidor es solo para el espacio de trabajo del sistema: usa la predeterminada"
   ],
   "the system workspace belongs to the server and stays as it is": [
     "O workspace do sistema é do servidor e fica como está",
@@ -123,9 +423,49 @@
     "O workspace já tem um projeto com este nome",
     "El espacio de trabajo ya tiene un proyecto con este nombre"
   ],
+  "there is no container named {1} in this workspace; make it first, or leave to empty and set it later": [
+    "Não existe um contêiner chamado {1} neste workspace. Crie o contêiner antes, ou deixe o destino vazio e escolha depois",
+    "No existe un contenedor llamado {1} en este espacio de trabajo. Crea el contenedor antes, o deja el destino vacío y elígelo después"
+  ],
+  "there is no container {1}": [
+    "Não existe um contêiner chamado {1}",
+    "No existe un contenedor llamado {1}"
+  ],
+  "there is no container {1} in this workspace": [
+    "Não existe o contêiner {1} neste workspace",
+    "No existe el contenedor {1} en este espacio de trabajo"
+  ],
   "there is no container {1} in this workspace: another may have taken its place": [
     "Não há contêiner {1} neste workspace. Outro pode ter tomado o lugar dele",
     "No hay un contenedor {1} en este espacio de trabajo. Otro puede haber tomado su lugar"
+  ],
+  "there is no domain {1} in this workspace": [
+    "Não existe o domínio {1} neste workspace",
+    "No existe el dominio {1} en este espacio de trabajo"
+  ],
+  "there is no earlier revision to go back to": [
+    "Não há uma versão anterior para voltar",
+    "No hay una versión anterior a la que volver"
+  ],
+  "there is no network {1}; create it first (capibox network create {2})": [
+    "Não existe uma rede chamada {1}. Crie a rede antes (capibox network create {2})",
+    "No existe una red llamada {1}. Crea la red antes (capibox network create {2})"
+  ],
+  "there is no registry login named {1} in this workspace": [
+    "Não existe um login de registry chamado {1} neste workspace",
+    "No existe un login de registry llamado {1} en este espacio de trabajo"
+  ],
+  "there is no volume {1}": [
+    "Não existe um volume chamado {1}",
+    "No existe un volumen llamado {1}"
+  ],
+  "there is no volume {1}; create it first (capibox volume create {2})": [
+    "Não existe um volume chamado {1}. Crie o volume antes (capibox volume create {2})",
+    "No existe un volumen llamado {1}. Crea el volumen antes (capibox volume create {2})"
+  ],
+  "there is no {1} named {2} in this workspace": [
+    "Não existe {1} com o nome {2} neste workspace",
+    "No existe {1} con el nombre {2} en este espacio de trabajo"
   ],
   "this account is disabled, so it cannot own a workspace": [
     "Esta conta está desativada, por isso não pode ser dona de um workspace",
@@ -139,6 +479,10 @@
     "Este convite não vale mais. Peça outro",
     "Esta invitación ya no es válida. Pide otra"
   ],
+  "this is not a .tar.gz archive": [
+    "Este não é um arquivo .tar.gz",
+    "Este no es un archivo .tar.gz"
+  ],
   "this is the only administrator who can sign in; make another one first": [
     "Este é o único administrador que consegue entrar. Escolha outro antes",
     "Este es el único administrador que puede iniciar sesión. Nombra otro antes"
@@ -146,6 +490,18 @@
   "this person owns the workspace; their role changes, and they can be removed, once the owner passes it on to an admin": [
     "Esta pessoa é dona do workspace. O papel dela só muda, e ela só pode sair, depois de passar o workspace a um administrador",
     "Esta persona es propietaria del espacio de trabajo. Su rol solo cambia, y solo puede salir, después de ceder el espacio a un administrador"
+  ],
+  "this server has no ports for containers to publish (routes.tcp_ports)": [
+    "Este servidor não tem portas para os contêineres publicarem (routes.tcp_ports)",
+    "Este servidor no tiene puertos para que los contenedores publiquen (routes.tcp_ports)"
+  ],
+  "this server runs no containers": [
+    "Este servidor não roda contêineres",
+    "Este servidor no ejecuta contenedores"
+  ],
+  "to share the traffic name two containers or more; for one, write only its name": [
+    "Para dividir as visitas, escolha dois contêineres ou mais. Para um só, basta o nome dele",
+    "Para repartir las visitas, elige dos contenedores o más. Para uno solo, basta su nombre"
   ],
   "too long": [
     "O texto é longo demais",
@@ -163,13 +519,77 @@
     "Muitas tentativas de entrar. Espere um minuto e tente de novo",
     "Demasiados intentos de iniciar sesión. Espera un minuto e inténtalo de nuevo"
   ],
+  "unknown field": [
+    "Campo desconhecido",
+    "Campo desconocido"
+  ],
   "unknown project": [
     "Este projeto não existe mais",
     "Este proyecto ya no existe"
   ],
+  "update checks are turned off on this server": [
+    "A procura por atualizações está desligada neste servidor",
+    "La búsqueda de actualizaciones está apagada en este servidor"
+  ],
+  "use a cron expression like 0 * * * * (every hour)": [
+    "Use uma expressão cron, como 0 * * * * (a cada hora)",
+    "Usa una expresión cron, como 0 * * * * (cada hora)"
+  ],
+  "use a domain name like shop.example.com or *.example.com, without http:// or a port": [
+    "Use um nome de domínio, como shop.example.com ou *.example.com, sem http:// nem porta",
+    "Usa un nombre de dominio, como shop.example.com o *.example.com, sin http:// ni puerto"
+  ],
+  "use a signal name or number, like SIGTERM, quit or 3": [
+    "Use o nome ou o número de um sinal, como SIGTERM, quit ou 3",
+    "Usa el nombre o el número de una señal, como SIGTERM, quit o 3"
+  ],
+  "use api and/or mcp": [
+    "Escolha pelo menos um acesso para a chave",
+    "Elige al menos un acceso para la clave"
+  ],
+  "use letters, digits, dots, dashes and underscores (like 1.5), up to 128": [
+    "Use letras, números, pontos, traços e sublinhados (como 1.5), até 128",
+    "Usa letras, números, puntos, guiones y guiones bajos (como 1.5), hasta 128"
+  ],
+  "use lowercase letters, digits and dashes (like render-video)": [
+    "Use letras minúsculas, números e traços (como render-video)",
+    "Usa letras minúsculas, números y guiones (como render-video)"
+  ],
+  "use lowercase letters, digits and dashes (like video-tools)": [
+    "Use letras minúsculas, números e traços (como video-tools)",
+    "Usa letras minúsculas, números y guiones (como video-tools)"
+  ],
+  "use lowercase letters, digits and dashes (like web or api-v2)": [
+    "Use letras minúsculas, números e traços (como web ou api-v2)",
+    "Usa letras minúsculas, números y guiones (como web o api-v2)"
+  ],
+  "use true or false": [
+    "Use true ou false",
+    "Usa true o false"
+  ],
+  "version {1} is the current one": [
+    "A versão {1} é a atual",
+    "La versión {1} es la actual"
+  ],
+  "with the server network every copy would listen on the same port; use the private network to run several": [
+    "Na rede do servidor, todas as cópias usariam a mesma porta. Para ter várias, use a rede privada",
+    "En la red del servidor, todas las copias usarían el mismo puerto. Para tener varias, usa la red privada"
+  ],
+  "with the server network the container already listens on {1}; publish a different server port or use the private network": [
+    "Na rede do servidor, o contêiner já usa a porta {1}. Publique outra porta ou use a rede privada",
+    "En la red del servidor, el contenedor ya usa el puerto {1}. Publica otro puerto o usa la red privada"
+  ],
   "workspace not found": [
     "Este workspace não existe ou você não participa dele",
     "Este espacio de trabajo no existe o no participas en él"
+  ],
+  "write one resource": [
+    "Escreva um recurso só",
+    "Escribe un solo recurso"
+  ],
+  "write only the name of the domain visitors go to, like example.com, without https:// or a path": [
+    "Escreva só o nome do domínio para onde os visitantes vão, como example.com, sem https:// nem caminho",
+    "Escribe solo el nombre del dominio al que van los visitantes, como example.com, sin https:// ni ruta"
   ],
   "wrong e-mail or password": [
     "E-mail ou senha incorretos",
@@ -203,12 +623,96 @@
     "{1} não respondeu em {2}",
     "{1} no respondió en {2}"
   ],
+  "{1} has a value and also comes from a secret or config; keep one": [
+    "{1} tem um valor e também vem de um secret ou config: deixe só um",
+    "{1} tiene un valor y también viene de un secret o config: deja solo uno"
+  ],
+  "{1} has no port {2}": [
+    "{1} não tem a porta {2}",
+    "{1} no tiene el puerto {2}"
+  ],
   "{1} is a link that leads out of the volume": [
     "{1} é um link que leva para fora do volume",
     "{1} es un enlace que lleva fuera del volumen"
   ],
+  "{1} is already used by another workspace of this server": [
+    "{1} já é usado por outro workspace deste servidor",
+    "{1} ya lo usa otro espacio de trabajo de este servidor"
+  ],
+  "{1} is not a host name": [
+    "{1} não serve como nome de máquina",
+    "{1} no sirve como nombre de máquina"
+  ],
+  "{1} is not a registry's address (ghcr.io, registry.example.com:5000)": [
+    "{1} não é o endereço de um registry (ghcr.io, registry.example.com:5000)",
+    "{1} no es la dirección de un registry (ghcr.io, registry.example.com:5000)"
+  ],
+  "{1} is not a time zone: write it as America/Sao_Paulo": [
+    "{1} não é um fuso horário: escreva como America/Sao_Paulo",
+    "{1} no es una zona horaria: escríbela como America/Sao_Paulo"
+  ],
+  "{1} is not a valid cron line: {2}": [
+    "{1} não é uma expressão cron válida: {2}",
+    "{1} no es una expresión cron válida: {2}"
+  ],
+  "{1} is not a valid variable name": [
+    "{1} não serve como nome de variável",
+    "{1} no sirve como nombre de variable"
+  ],
+  "{1} is not an address, a range or the name of an addresses list of this workspace": [
+    "{1} não é um endereço, uma faixa de endereços nem o nome de uma lista deste workspace",
+    "{1} no es una dirección, un rango de direcciones ni el nombre de una lista de este espacio de trabajo"
+  ],
+  "{1} is not an address, like 1.1.1.1": [
+    "{1} não é um endereço, como 1.1.1.1",
+    "{1} no es una dirección, como 1.1.1.1"
+  ],
   "{1} is too long for the name of a file": [
     "{1} é longo demais para o nome de um arquivo",
     "{1} es demasiado largo para el nombre de un archivo"
+  ],
+  "{1} is, or holds, an address of capibox itself; use a domain of your own, or a name under it like shop.{2}": [
+    "{1} é, ou contém, um endereço do próprio capibox. Use um domínio seu, ou um nome dentro dele, como shop.{2}",
+    "{1} es, o contiene, una dirección del propio capibox. Usa un dominio tuyo, o un nombre dentro de él, como shop.{2}"
+  ],
+  "{1} needs a secret or a config, and a key": [
+    "{1} precisa de um secret ou de um config, e de uma chave",
+    "{1} necesita un secret o un config, y una clave"
+  ],
+  "{1} {2} has no key {3}": [
+    "{1} {2} não tem a chave {3}",
+    "{1} {2} no tiene la clave {3}"
+  ],
+  "{1}: a key uses letters, digits, '-', '_' and '.'": [
+    "{1}: use letras, números, '-', '_' e '.' no nome da chave",
+    "{1}: usa letras, números, '-', '_' y '.' en el nombre de la clave"
+  ],
+  "{1}: an absolute folder that is not /, like /tmp": [
+    "{1}: escreva o caminho completo de uma pasta que não seja /, como /tmp",
+    "{1}: escribe la ruta completa de una carpeta que no sea /, como /tmp"
+  ],
+  "{1}: mount it at an absolute path, like data:/var/lib/data": [
+    "{1}: escreva o caminho completo da pasta no contêiner, como data:/var/lib/data",
+    "{1}: escribe la ruta completa de la carpeta en el contenedor, como data:/var/lib/data"
+  ],
+  "{1}: the third part is ro or rw": [
+    "{1}: a terceira parte é ro ou rw",
+    "{1}: la tercera parte es ro o rw"
+  ],
+  "{1}: use an absolute file path in the container, like /etc/app/config.yaml": [
+    "{1}: use o caminho completo de um arquivo no contêiner, como /etc/app/config.yaml",
+    "{1}: usa la ruta completa de un archivo en el contenedor, como /etc/app/config.yaml"
+  ],
+  "{1}: write name:/path, name:/path:ro, or only /path for a volume of its own": [
+    "{1}: escreva nome:/caminho, nome:/caminho:ro, ou só /caminho para um volume próprio",
+    "{1}: escribe nombre:/ruta, nombre:/ruta:ro, o solo /ruta para un volumen propio"
+  ],
+  "{1}: write the name of a container": [
+    "{1}: escreva o nome de um contêiner",
+    "{1}: escribe el nombre de un contenedor"
+  ],
+  "{1}: {2} is not an address": [
+    "{1}: {2} não é um endereço",
+    "{1}: {2} no es una dirección"
   ]
 }
