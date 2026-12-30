@@ -70,10 +70,11 @@ func guideProse(text string) string { return guideFence.ReplaceAllString(text, "
 // The index in the README has every page, by its title, and no other.
 func TestGuideIndex(t *testing.T) {
 	pages := guidePages(t)
-	_, index, ok := strings.Cut(pages[readme], "\n## The guides\n")
+	_, index, ok := strings.Cut(pages[readme], "\n### The guides\n")
 	if !ok {
 		t.Fatal("README.md has no part called The guides")
 	}
+	index, _, _ = strings.Cut(index, "\n#") // the other languages have theirs: readme_test.go
 	listed := map[string]bool{}
 	for i, m := range guideEntry.FindAllStringSubmatch(index, -1) {
 		n, title, page, about := m[1], m[2], m[3], m[4]
@@ -110,6 +111,9 @@ func guideAnchors(text string) map[string]bool {
 		}
 		out[anchor] = true
 	}
+	for _, m := range regexp.MustCompile(`<a name="([^"]+)"></a>`).FindAllStringSubmatch(text, -1) {
+		out[m[1]] = true
+	}
 	return out
 }
 
@@ -139,6 +143,9 @@ func TestGuideLinks(t *testing.T) {
 				t.Errorf("%s: %s has no heading #%s", name, target, anchor)
 			}
 		}
+	}
+	for _, m := range regexp.MustCompile(`<img src="([^"]+)"`).FindAllStringSubmatch(pages[readme], -1) {
+		shown[m[1]] = true
 	}
 	files, _ := os.ReadDir(filepath.Join(repository, "docs", "images"))
 	for _, f := range files {
@@ -508,6 +515,9 @@ func TestGuideReads(t *testing.T) {
 		if slices.Contains(codePages, name) {
 			most = 400
 		}
+		if name == readme {
+			most = 700 // the same thing in three languages
+		}
 		if name != readme {
 			total += lines
 		}
@@ -516,13 +526,17 @@ func TestGuideReads(t *testing.T) {
 		}
 		prose := guideProse(text)
 		opening := strings.SplitN(strings.TrimSpace(prose), "\n", 4)
+		if name == readme {
+			opening = strings.SplitN(prose[strings.Index(prose, "# capibox\n"):], "\n", 4) // after the mascot
+		}
 		if len(opening) < 4 || opening[1] != "" || opening[2] == "" || strings.ContainsAny(opening[2][:1], "#>-|!1") {
 			t.Errorf("%s: after the title comes a line that says what the page is for", name)
 		}
-		if strings.Count(prose, "\n# ") > 0 {
+		if strings.Count(prose, "\n# ") > 0 && name != readme {
 			t.Errorf("%s: only the title is a #", name)
 		}
 		for _, par := range strings.Split(prose, "\n\n") {
+			par = regexp.MustCompile(`(?m)^\[!\[.*$`).ReplaceAllString(par, "") // the marks under the title
 			if n := utf8.RuneCountInString(par); n > 520 && !regexp.MustCompile(`^\s*(?:\||-|\d+\.) ?`).MatchString(par) {
 				t.Errorf("%s: a paragraph of %d characters (520 at most): %.60s…", name, n, strings.TrimSpace(par))
 			}

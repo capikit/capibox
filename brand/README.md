@@ -1,7 +1,7 @@
 # capibox's mascot
 
 One capybara stands for capibox everywhere: the mark in the top bar, the browser tab,
-the app icon, the sign-in panel, the assistant, empty states and errors. This
+the app icon, the README, the sign-in panel, the assistant, empty states and errors. This
 folder is its model. Every picture of it the product shows is made from the files here,
 so they all look like the same character.
 
@@ -25,7 +25,7 @@ so they all look like the same character.
 
 | File | Pose | Where |
 |---|---|---|
-| `mascot/head.webp` | the head alone, in profile facing right | **the mark**: top bar, browser tab, app icon |
+| `mascot/head.webp` | the head alone, in profile facing right | **the mark**: top bar, browser tab, app icon, README |
 | `mascot/thinking.webp` | sitting, paw on the chin, a sky-blue sparkle | the empty assistant chat |
 | `mascot/waving.webp` | sitting, waving | the sign-in panel and welcomes |
 | `mascot/working.webp` | holding a small flow of blocks | the neutral pose |
@@ -46,8 +46,8 @@ centred and touching the edges of its box.
 3. **Use it**: a new pose goes in `POSES` of `brand/tools/build.py` and in
    `Mascot.svelte`. Then `python3 brand/tools/build.py` makes every file the product
    shows: the poses in `internal/ui/web/src/lib/assets`, the mark (`logo.png`), the tab
-   icon (`favicon.svg`), the app icons in `internal/ui/web/static` and `reference.webp`.
-   Never edit those files by hand.
+   icon (`favicon.svg`), the app icons in `internal/ui/web/static`, `docs/images/logo.png`
+   and `reference.webp`. Never edit those files by hand.
 4. **Review it** with the checklist in
    [docs/development.md](../docs/development.md#check-a-picture): full size and the smallest
    size it is shown at, on dark and on light, the mouth in the snout, a clean edge. It is

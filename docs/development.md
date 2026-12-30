@@ -107,7 +107,8 @@ One that fails is made again as a picture, or left out.
 
 `README.md` and the pages of `docs/` are for who uses capibox; this page and [Internals](internals.md) are for who changes it. A change corrects them in the same pull request.
 
-- One page for each subject, in the order of the README. After the title, a line says what the page is for.
+- One page for each subject, in English, in the order of the README. After the title, a line says what the page is for.
+- `README.md` has three languages, English, Portuguese and Spanish, changed together. The examples, the commands and the links are the same in each: `internal/cli/readme_test.go` checks it.
 - Short sentences and common words. An example works as it is.
 - Bold is only for names on the screen, exactly as the panel writes them in English.
 - `internal/cli/guide_test.go` checks the links, the commands, the examples and the size, and `guideNames.test.ts` the names in bold.

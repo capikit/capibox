@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MASCOT = ROOT / "brand" / "mascot"
 ASSETS = ROOT / "internal/ui/web/src/lib/assets"
 STATIC = ROOT / "internal/ui/web/static"
+DOCS = ROOT / "docs/images"
 
 # The graphite of the dark theme and of the app's window (manifest.webmanifest).
 GRAPHITE = (23, 24, 28, 255)
@@ -30,7 +31,7 @@ POSES = {
     "mascot-waving.webp": "waving",
 }
 
-# The mark of the product (top bar, tab, app icon): the mascot's head.
+# The mark of the product (top bar, tab, app icon, README): the mascot's head.
 MARK = "head"
 
 
@@ -78,6 +79,7 @@ def main():
 
     mark = master(MARK)
     sized(mark, 160).save(ASSETS / "logo.png", optimize=True)
+    sized(mark, 280).save(DOCS / "logo.png", optimize=True)
 
     # The tab icon: an SVG holding a 64 px PNG, so browsers scale it cleanly.
     data = base64.b64encode(png(sized(mark, 64))).decode()
