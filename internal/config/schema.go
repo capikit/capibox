@@ -37,7 +37,7 @@ var sections = []struct{ prefix, title string }{
 	{"log", "Logs"},
 	{"containers", "Built-in container engine: unused images are removed when the disk holding data_dir/containers fills up; files uploaded into volumes"},
 	{"templates", "Templates: containers ready to be made (a database, a site), from a signed list kept up to date; an administrator's own go in data_dir/templates, one YAML file each"},
-	{"mcp", "MCP server for AI agents of people's own at /mcp, authenticated with API keys (made by hand or by MCP sign-in)"},
+	{"mcp", "MCP server for AI agents of people's own at /api/v1/mcp, authenticated with API keys (made by hand or by MCP sign-in)"},
 	{"manifests", "A folder of YAML files (containers, domains and every other kind) applied automatically when they change"},
 	{"backup", "Backups of the whole server (database, volumes, certificates, images built here) on a schedule; restore with capibox local restore"},
 	{"legal", "Who runs this server, shown in its terms of use and privacy notice (the pages at /legal/terms and /legal/privacy)"},
@@ -102,7 +102,7 @@ var Keys = []Key{
 	{Name: "trusted_proxies", Default: []string{}, Help: "addresses or CIDR ranges of reverse proxies in front of capibox whose X-Forwarded-For is believed; everyone else's is ignored. A proxy on this machine counts only when listed (127.0.0.1, ::1)"},
 	{Name: "legal.operator", Default: "", Help: "the person or company that runs this server and answers for its users' data"},
 	{Name: "legal.contact", Default: "", Help: "where users write about their data or the terms: an e-mail address or a page"},
-	{Name: "mcp.allowed_origins", Default: []string{}, Help: "browser origins allowed to call /mcp (empty: none; agents send no Origin)"},
+	{Name: "mcp.allowed_origins", Default: []string{}, Help: "browser origins allowed to call /api/v1/mcp (empty: none; agents send no Origin)"},
 
 	{Name: "outbound.allow_private", Default: false, Help: "let outbound connections reach private ranges (10/8, 172.16/12, 192.168/16, fc00::/7, 100.64/10): servers on the LAN"},
 	{Name: "outbound.allow", Default: []string{}, Help: "CIDR ranges, addresses or host names always allowed, even loopback, e.g. [192.168.1.20] for a machine on the LAN", Kind: "netlist"},

@@ -3,7 +3,7 @@
 How the parts of capibox fit, from a file to a running container. It is for who changes the code; [AGENTS.md](../AGENTS.md) says in which folder each thing is.
 
 ```text
-   capibox (the command)   panel   manifests folder   AI agents (/mcp)
+   capibox (the command)   panel   manifests folder   AI agents (/api/v1/mcp)
               \              |            |              /
                `-------------+--- REST API ------------'     internal/api
                                     |
@@ -18,7 +18,7 @@ How the parts of capibox fit, from a file to a running container. It is for who 
 
 What happens after `capibox apply -f shop.yaml`:
 
-1. The command (`internal/ctl`) reads the file and sends it to `POST /workspaces/{ws}/infra/apply`. The panel, the manifests folder and `/mcp` call the same API; the last two do it inside the process, as the person they act for.
+1. The command (`internal/ctl`) reads the file and sends it to `POST /workspaces/{ws}/infra/apply`. The panel, the manifests folder and `/api/v1/mcp` call the same API; the last two do it inside the process, as the person they act for.
 2. `internal/api` finds out who asks, by the session or the key, and what that role may do there. Every route is in `reference.go`, with the access it needs.
 3. `infra.Manager.Apply` puts the resources in order: networks, volumes, secrets and logins first, then images, builds and firewalls, then containers and jobs, services, and domains at the end. Each one finds what it uses, and nothing opens before who may come in is known.
 4. For each resource it reads the one there is, puts the fields of the file over it, checks the result and compares. A field that the file leaves out keeps its value. When nothing changes, nothing is done.
@@ -32,7 +32,7 @@ What happens after `capibox apply -f shop.yaml`:
 
 ## The kinds
 
-`internal/infra/resource` describes every kind once: its fields, their help and their checks, and its actions. The flags of the command, `capibox explain`, the forms of the panel, the files and the tools of `/mcp` are all made from it. So a new field is written there, in the type of the kind, and in the part that uses it, and then it is everywhere.
+`internal/infra/resource` describes every kind once: its fields, their help and their checks, and its actions. The flags of the command, `capibox explain`, the forms of the panel, the files and the tools of `/api/v1/mcp` are all made from it. So a new field is written there, in the type of the kind, and in the part that uses it, and then it is everywhere.
 
 All kinds answer the same calls (`desk.Ops`): list, get, save and remove. Some have actions, such as `restart` or `run`, and those are described in the same place, with their arguments and the role they need.
 

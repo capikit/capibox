@@ -10,7 +10,7 @@ One program on a Linux server that runs containers and looks after them: copies,
 domains with HTTPS, jobs, volumes, secrets, networks, firewalls, images and their builds. It has a
 container engine of its own, so nothing else is installed, and it needs no root to be tried on a
 computer. People use it with the command `capibox`, YAML files, the panel in the browser, the REST
-API, or an AI agent connected to `/mcp`.
+API, or an AI agent connected to `/api/v1/mcp`.
 
 It is one of a family. Each works alone, and each completes the others:
 
@@ -41,7 +41,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 
 - **Nothing goes straight to `main`**: a short branch, a pull request, and CI passes before the merge.
   Before 1.0.0 a commit has no `!` and no `BREAKING CHANGE:`.
-- **One way in: the REST API.** The panel, the command, the files, the manifests folder and `/mcp` go
+- **One way in: the REST API.** The panel, the command, the files, the manifests folder and `/api/v1/mcp` go
   through `/api/v1`. A handler checks, calls the service (`infra.Manager` for resources) and writes
   the activity log; it changes nothing by itself. Every route has its entry in
   `internal/api/reference.go`.
@@ -94,7 +94,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/ctl` | the commands that act on a server, through the API |
 | `internal/config` | the settings; all of them are in `schema.go` |
 | `internal/app` | puts the server together, starts it and stops it |
-| `internal/api` | the REST API, signing in, and `/mcp` |
+| `internal/api` | the REST API, signing in, and `/api/v1/mcp` |
 | `internal/infra` | the one place that changes resources: list, create, edit, delete, apply, diff, export |
 | `internal/infra/resource` | the kinds: fields, actions, how a file is read, merged and compared |
 | `internal/infra/supply` | images, builds, registries, volumes, networks |

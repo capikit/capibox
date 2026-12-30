@@ -39,7 +39,7 @@ func TestReferenceMarkdown(t *testing.T) {
 }
 
 // TestReferenceCoversEntryPoints does the same for the routes outside
-// /api/v1 (MCP, its sign-in, webhooks).
+// /api/v1 (the sign-in of MCP, webhooks).
 func TestReferenceCoversEntryPoints(t *testing.T) {
 	documented := map[string]bool{}
 	for _, e := range entryPoints {
@@ -74,6 +74,10 @@ func routesOf(h http.Handler) []string {
 		if p, ok := strings.CutPrefix(route, "/api/v1"); ok && method != "HEAD" && method != "OPTIONS" && method != "CONNECT" && method != "TRACE" {
 			if p = strings.TrimSuffix(p, "/"); p == "" {
 				p = "/"
+			}
+			// The MCP addresses take POST only, and say so (405) themselves.
+			if (p == "/mcp" || strings.HasPrefix(p, "/mcp/")) && method != "POST" {
+				return nil
 			}
 			out = append(out, method+" "+p)
 		}

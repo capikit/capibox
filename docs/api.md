@@ -116,9 +116,9 @@ Without the command, ask for `/api/v1/reference?format=markdown` with your key. 
 
 ## Connect an AI agent
 
-An agent that runs on your computer, such as a coding assistant, can look after the containers for you. It connects through MCP, an open way for agents to use other programs, at the address of your panel followed by `/mcp`.
+An agent that runs on your computer, such as a coding assistant, can look after the containers for you. It connects through MCP, an open way for agents to use other programs, at the address of your panel followed by `/api/v1/mcp`.
 
-1. In your agent, add an MCP server of the HTTP kind with the address `https://capibox.example.com/mcp`. Give it no key.
+1. In your agent, add an MCP server of the HTTP kind with the address `https://capibox.example.com/api/v1/mcp`. Give it no key.
 2. The agent opens your browser on the page **Connect an AI agent**. Go on only if it was you who connected it, a moment ago.
 3. Choose the workspace it may use. Turn on **Read-only** if it only has to look.
 4. Press **Allow**. The page says **Agent connected**, and the agent can start.
@@ -132,7 +132,7 @@ On a machine without a browser, make a key with the access **AI agents (MCP)**. 
   "mcpServers": {
     "capibox": {
       "type": "http",
-      "url": "https://capibox.example.com/mcp",
+      "url": "https://capibox.example.com/api/v1/mcp",
       "headers": {"Authorization": "Bearer YOUR_KEY"}
     }
   }

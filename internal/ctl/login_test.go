@@ -182,7 +182,7 @@ func TestServerVersion(t *testing.T) {
 func TestAPICommand(t *testing.T) {
 	const reference = `{"base":"/api/v1","intro":"x","endpoints":[{"group":"System","method":"GET","path":"/health","access":"public","summary":"whether the server is up: {status}"},
 		{"group":"Resources","method":"GET","path":"/workspaces/{ws}/infra","access":"view","summary":"the kinds and what there is of each"},{"group":"Resources","method":"POST","path":"/workspaces/{ws}/run","access":"edit","summary":"runs a container once (its output, then its exit code)"}],
-		"outside":[{"method":"POST","path":"/mcp","access":"signedIn","summary":"for programs that work for a person"}]}`
+		"outside":[{"method":"POST","path":"/oauth/token","access":"public","summary":"a code for a key"}]}`
 	srv := play(t, map[string]string{"GET /reference": oneLine(reference)})
 	out, _, err := run(t, "api")
 	if err != nil || !strings.HasPrefix(out, "REST API\n\nAddress  http://127.0.0.1:") || !strings.Contains(flat(out), "SECTION ROUTES System 1 Resources 2 Outside /api/v1 1 ") {
@@ -191,7 +191,7 @@ func TestAPICommand(t *testing.T) {
 	if out, _, err := run(t, "api", "POST", "/workspaces/{ws}/run"); err != nil || flat(out) != "RESOURCES POST /workspaces/{ws}/run runs a container once (its output, then its exit code) Who: editors, administrators and owners of the workspace" {
 		t.Errorf("one route: %v\n%s", err, out)
 	}
-	if out, _, err := run(t, "api", "mcp"); err != nil || !strings.HasPrefix(out, "OUTSIDE /API/V1\n") {
+	if out, _, err := run(t, "api", "oauth"); err != nil || !strings.HasPrefix(out, "OUTSIDE /API/V1\n") {
 		t.Errorf("one outside: %v\n%s", err, out)
 	}
 	if _, _, err := run(t, "api", "spaceships"); err == nil || err.Error() != `no route of the API is about "spaceships"; capibox api lists the sections` {

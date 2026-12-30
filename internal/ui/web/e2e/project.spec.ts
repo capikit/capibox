@@ -102,7 +102,7 @@ test("a project's activity can show only what AI agents did", async ({ page, isM
 	const { key, token } = await (await page.request.post('/api/v1/api-keys', { headers: H, data: { name: tag, scopes: ['mcp'] } })).json();
 	const made = [await make(page, 'config', `person-${tag}`, { project, data: { A: '1' } })];
 	try {
-		const answer = await page.request.post('/mcp', {
+		const answer = await page.request.post('/api/v1/mcp', {
 			headers: { Authorization: `Bearer ${token}`, Accept: 'application/json, text/event-stream' },
 			data: {
 				jsonrpc: '2.0',

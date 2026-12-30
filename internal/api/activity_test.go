@@ -11,7 +11,7 @@ import (
 	"github.com/capikit/capibox/internal/domain"
 )
 
-// What an agent changes over /mcp is told apart from what a person changes: in
+// What an agent changes over /api/v1/mcp is told apart from what a person changes: in
 // the log of the workspace, and in that of the project where it was done.
 func TestTheActivityTellsAgentsApart(t *testing.T) {
 	s := restServer(t)
@@ -35,7 +35,7 @@ func TestTheActivityTellsAgentsApart(t *testing.T) {
 	call := func(tool string, args map[string]any) {
 		t.Helper()
 		msg, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": tool, "arguments": args}})
-		req, _ := http.NewRequest("POST", s.server+"/mcp", strings.NewReader(string(msg)))
+		req, _ := http.NewRequest("POST", s.server+"/api/v1/mcp", strings.NewReader(string(msg)))
 		req.Header.Set("Authorization", "Bearer "+token)
 		req.Header.Set("Content-Type", "application/json")
 		res, err := http.DefaultClient.Do(req)

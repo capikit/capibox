@@ -104,11 +104,11 @@ templates:
   # the minisign public key the list of templates must be signed with, for a source of your own. Empty: capibox's, which comes in the binary
   public_key: ""
 
-# MCP server for AI agents of people's own at /mcp, authenticated with API keys (made by hand or by MCP sign-in)
+# MCP server for AI agents of people's own at /api/v1/mcp, authenticated with API keys (made by hand or by MCP sign-in)
 mcp:
   # serve the MCP endpoint and MCP sign-in; each agent needs an API key with the mcp scope, made in Settings or by signing in through the browser
   enabled: true
-  # browser origins allowed to call /mcp (empty: none; agents send no Origin)
+  # browser origins allowed to call /api/v1/mcp (empty: none; agents send no Origin)
   allowed_origins: []
 
 # A folder of YAML files (containers, domains and every other kind) applied automatically when they change

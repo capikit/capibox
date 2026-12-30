@@ -25,8 +25,8 @@ type apiReference struct {
 	Base      string     `json:"base"`
 	Intro     string     `json:"intro"`
 	Endpoints []apiRoute `json:"endpoints"`
-	// Outside are the server's addresses that are not under Base: MCP and its
-	// sign-in.
+	// Outside are the server's addresses that are not under Base, such as the
+	// sign-in of MCP.
 	Outside []apiRoute `json:"outside,omitempty"`
 }
 
@@ -244,6 +244,7 @@ func whoMay(access string) string {
 	words := map[string]string{
 		"public":          "anyone, without signing in",
 		"signedIn":        "anyone signed in, or an API key",
+		"agent":           "an API key of the kind for AI agents (MCP)",
 		"person":          "a person signed in to the panel (no API key)",
 		"view":            "every member of the workspace",
 		"edit":            "editors, administrators and owners of the workspace",

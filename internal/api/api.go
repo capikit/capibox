@@ -1,5 +1,5 @@
 // Package api exposes the REST API (/api/v1) and the endpoint for AI agents
-// (/mcp), which goes through it. Handlers stay thin: they decode input, check
+// (/api/v1/mcp), which goes through it. Handlers stay thin: they decode input, check
 // permissions and delegate to the store and the infrastructure.
 package api
 
@@ -75,7 +75,7 @@ type Deps struct {
 	HTTPS *dnscert.Manager
 	// Manifests applies the manifests folder (nil: turned off).
 	Manifests *autodeploy.Watcher
-	// MCP serves /mcp for external agents; MCPOrigins lists browser origins
+	// MCP serves /api/v1/mcp for external agents; MCPOrigins lists browser origins
 	// allowed to call it (agents send none).
 	MCP        bool
 	MCPOrigins []string
@@ -135,13 +135,10 @@ func (s *Server) Handler() http.Handler {
 	r.Use(middleware.Recoverer)
 	r.Use(securityHeaders)
 
-	// Control of capibox for AI agents, authenticated with API keys that
-	// have the mcp scope.
-	r.HandleFunc("/mcp", s.serveMCP)
 	// MCP sign-in (OAuth 2.1): an agent harness finds out how to sign in,
 	// registers itself and gets a key a person allowed (mcp_oauth.go).
 	r.Get("/.well-known/oauth-protected-resource", s.protectedResourceMetadata)
-	r.Get("/.well-known/oauth-protected-resource/mcp", s.protectedResourceMetadata)
+	r.Get("/.well-known/oauth-protected-resource/api/v1/mcp", s.protectedResourceMetadata)
 	r.Get("/.well-known/oauth-authorization-server", s.authorizationServerMetadata)
 	r.HandleFunc("/.well-known/*", func(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "not found") // not the interface's page
@@ -153,6 +150,10 @@ func (s *Server) Handler() http.Handler {
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Use(middleware.Compress(5, "application/json"))
 		r.Get("/health", s.health)
+		// Control of capibox for AI agents, authenticated with API keys that
+		// have the mcp scope. It answers every method itself: an agent that
+		// asks with GET must hear 405, not 401.
+		r.HandleFunc("/mcp", s.serveMCP)
 		r.Get("/setup", s.setupStatus)
 		r.Post("/setup", s.setup)
 		r.Post("/auth/login", s.login)
