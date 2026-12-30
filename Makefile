@@ -34,7 +34,7 @@ release: runc
 		(cd dist/release && sha256sum $$name >> SHA256SUMS); \
 	done
 
-# Signs a published release after building the same files here (its owner only).
+# Signs a published release after building the same files here (only who has the release key).
 sign-release:
 	scripts/sign-release.sh $(VERSION)
 
@@ -42,7 +42,7 @@ sign-release:
 templates:
 	go run ./scripts/templates note
 
-# Signs and publishes the list of templates of main (the releases' owner only).
+# Signs and publishes the list of templates of main (only who has the release key).
 sign-templates:
 	scripts/sign-templates.sh
 

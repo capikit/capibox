@@ -40,8 +40,9 @@ API, the files, the command and the panel. There is no kind pod, deployment or r
 - **Conventional Commits**: `fix(gateway): keep the domain when its container is stopped`. The body
   says why. Before v1 there is no `!` and no `BREAKING CHANGE:`.
 - **The merge that raises `VERSION` is the release**, a pull request of its own when there is enough
-  to deliver. GitHub builds it and publishes a pre-release. Its owner builds the same files, compares
-  and signs them; servers take only what is signed. The templates have their own signed list.
+  to deliver. GitHub builds it and publishes a pre-release. Who has the release key builds the same
+  files, compares and signs them; servers take only what is signed. The templates have their own
+  signed list.
 - **One way in: the REST API.** The panel, the command, the files, the manifests folder and `/mcp` go
   through `/api/v1`. A handler checks, calls the service (`infra.Manager` for resources) and writes
   the activity log; it changes nothing by itself. Every field is in the API and in the files, and
@@ -94,7 +95,7 @@ API, the files, the command and the panel. There is no kind pod, deployment or r
 | run all that CI runs | `scripts/battery.sh OUT` |
 | note a changed template | `make templates` |
 | build the files of a release | `make web release` |
-| sign, for the owner | `make sign-templates`, then `make sign-release VERSION=v1.2.3` |
+| sign, with the release key | `make sign-templates`, then `make sign-release VERSION=v1.2.3` |
 
 ## Where things are
 
