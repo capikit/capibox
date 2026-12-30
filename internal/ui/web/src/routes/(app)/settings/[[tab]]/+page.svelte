@@ -281,6 +281,7 @@
 							<Button
 								size="sm"
 								variant="outline"
+								class="max-sm:h-10"
 								onclick={() => copyText(newToken)}
 							>
 								<Copy data-icon="inline-start" />{t('Copy')}
@@ -297,6 +298,7 @@
 								<Button
 									size="sm"
 									variant="outline"
+									class="max-sm:h-10"
 									onclick={() => copyText(mcpURL)}
 								>
 									<Copy data-icon="inline-start" />{t('Copy')}
