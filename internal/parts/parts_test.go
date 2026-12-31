@@ -10,17 +10,30 @@ import (
 	"testing"
 )
 
-const root = "github.com/capikit/capibox/internal/"
+// The packages of capibox are under root. What the tools of the family share is
+// a library of its own: "capikit/docker" is github.com/capikit/docker.
+const (
+	root    = "github.com/capikit/capibox/internal/"
+	library = "github.com/"
+)
+
+// path is the import path of a package named in parts.
+func path(pkg string) string {
+	if strings.HasPrefix(pkg, "capikit/") {
+		return library + pkg
+	}
+	return root + pkg
+}
 
 var parts = []struct {
 	name     string
 	packages []string
 	mayUse   []string
 }{
-	{"engine (runs containers)", []string{"container", "oci", "runc", "docker", "build", "runconfig", "infra/supply"}, nil},
+	{"engine (runs containers)", []string{"container", "oci", "runc", "capikit/docker", "build", "runconfig", "infra/supply"}, nil},
 	{"manager (keeps them running)", []string{"orchestrator", "jobs", "imagepull", "infra/workload"}, []string{"engine (runs containers)"}},
 	{"gateway (receives visitors)", []string{"routing", "dnscert", "infra/gateway"}, nil},
-	{"access (who may come in)", []string{"firewall", "auth", "infra/access"}, nil},
+	{"access (who may come in)", []string{"firewall", "capikit/auth", "infra/access"}, nil},
 }
 
 func TestPartsStayApart(t *testing.T) {
@@ -32,17 +45,17 @@ func TestPartsStayApart(t *testing.T) {
 	}
 	for _, p := range parts {
 		for _, pkg := range p.packages {
-			out, err := exec.Command("go", "list", "-deps", root+pkg).Output()
+			out, err := exec.Command("go", "list", "-deps", path(pkg)).Output()
 			if err != nil {
 				t.Fatalf("%s: %v", pkg, err)
 			}
 			for _, imp := range strings.Fields(string(out)) {
-				name, ok := strings.CutPrefix(imp, root)
-				if !ok {
-					continue
+				name, ours := strings.CutPrefix(imp, root)
+				if !ours {
+					name = strings.TrimPrefix(imp, library)
 				}
 				o := owner[name]
-				if o == "" {
+				if o == "" && ours {
 					top, _, _ := strings.Cut(name, "/")
 					o = owner[top]
 				}
