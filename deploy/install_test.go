@@ -74,7 +74,7 @@ func TestInstallerChecksWhoSigned(t *testing.T) {
 		{"another key", sign(stranger, "capibox v1.2.3"), sums, nil, "not from capibox's key"},
 		{"another version", sign(priv, "capibox v1.2.2"), sums, []string{"--version", "v1.2.3"}, "another release"},
 		{"the list of templates", sign(priv, "capibox templates 3"), sums, nil, "another release"},
-		{"a sister's release", sign(priv, "capinfra v1.2.3"), sums, []string{"--version", "v1.2.3"}, "another release"},
+		{"a sister's release", sign(priv, "capiops v1.2.3"), sums, []string{"--version", "v1.2.3"}, "another release"},
 		{"a comment that was changed", []byte(strings.Replace(string(good), "v1.2.3", "v1.2.4", 1)), sums, nil, "not from capibox's key"},
 		{"other sums", good, append([]byte("\n"), sums...), nil, "not from capibox's key"},
 		{"not a signature", []byte("hello\n"), sums, nil, "not from capibox's key"},

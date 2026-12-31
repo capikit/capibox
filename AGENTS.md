@@ -14,7 +14,7 @@ API, or an AI agent connected to `/api/v1/mcp`.
 
 It is one of a family. Each works alone, and each completes the others:
 
-- **capinfra** looks after many servers over SSH, from your own computer.
+- **capiops** looks after many servers over SSH, from your own computer.
 - **capibox** runs the containers of one server.
 - **capiflow** runs workflows, and asks a capibox for what needs a container. Workflows, apps
   and tables belong there.

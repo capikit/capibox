@@ -55,7 +55,7 @@ Two copies start, and `https://shop.example.com` leads to them. Change the image
 
 The panel is in English, Portuguese and Spanish, for a computer and for a phone.
 
-It has two sisters, and each works alone: [capinfra](https://github.com/capikit/capinfra) looks after many servers over SSH, and [capiflow](https://github.com/capikit/capiflow) runs workflows.
+It has two sisters, and each works alone: [capiops](https://github.com/capikit/capiops) looks after many servers over SSH, and [capiflow](https://github.com/capikit/capiflow) runs workflows.
 
 ### Install
 
@@ -254,7 +254,7 @@ Duas cópias iniciam, e `https://shop.example.com` leva até elas. Mude a imagem
 
 O painel é em inglês, português e espanhol, para computador e celular.
 
-Ele tem dois irmãos, e cada um funciona sozinho: o [capinfra](https://github.com/capikit/capinfra) cuida de vários servidores por SSH, e o [capiflow](https://github.com/capikit/capiflow) roda fluxos de trabalho.
+Ele tem dois irmãos, e cada um funciona sozinho: o [capiops](https://github.com/capikit/capiops) cuida de vários servidores por SSH, e o [capiflow](https://github.com/capikit/capiflow) roda fluxos de trabalho.
 
 ### Instalação
 
@@ -455,7 +455,7 @@ Se inician dos copias, y `https://shop.example.com` lleva a ellas. Cambia la ima
 
 El panel está en inglés, portugués y español, para ordenador y móvil.
 
-Tiene dos hermanos, y cada uno funciona solo: [capinfra](https://github.com/capikit/capinfra) cuida de muchos servidores por SSH, y [capiflow](https://github.com/capikit/capiflow) ejecuta flujos de trabajo.
+Tiene dos hermanos, y cada uno funciona solo: [capiops](https://github.com/capikit/capiops) cuida de muchos servidores por SSH, y [capiflow](https://github.com/capikit/capiflow) ejecuta flujos de trabajo.
 
 ### Instalación
 
