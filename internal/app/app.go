@@ -215,7 +215,7 @@ func templateShelf(cfg *config.Config, log *slog.Logger) (*templates.Shelf, erro
 	if err != nil {
 		return nil, err
 	}
-	key, err := update.PublicKey(cfg.TemplatesPublicKey)
+	key, err := update.Program.PublicKey(cfg.TemplatesPublicKey)
 	if err != nil {
 		return nil, fmt.Errorf("templates.public_key: %w", err)
 	}

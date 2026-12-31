@@ -18,6 +18,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	"github.com/capikit/kit/autoupdate"
+
 	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/autodeploy"
 	"github.com/capikit/capibox/internal/backup"
@@ -29,7 +31,6 @@ import (
 	"github.com/capikit/capibox/internal/infra/supply"
 	"github.com/capikit/capibox/internal/routing"
 	"github.com/capikit/capibox/internal/store"
-	"github.com/capikit/capibox/internal/update"
 )
 
 // Deps are the collaborators of the API.
@@ -65,10 +66,10 @@ type Deps struct {
 	// at once instead of holding the shutdown until it times out.
 	Closing <-chan struct{}
 	// Updates reports new releases and asks for them to be installed.
-	Updates *update.Checker
+	Updates *autoupdate.Checker
 	// AutoUpdate installs new releases on its own when an administrator
 	// chose so (nil: update checks are off).
-	AutoUpdate *update.Auto
+	AutoUpdate *autoupdate.Auto
 	// Backups makes copies of the whole server (nil: not available).
 	Backups *backup.Manager
 	// HTTPS keeps the certificate proved through DNS (nil: not available).

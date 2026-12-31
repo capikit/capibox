@@ -12,9 +12,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/kit/autoupdate"
+	"github.com/capikit/kit/release"
+
 	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/domain"
-	"github.com/capikit/capibox/internal/update"
 )
 
 // Only administrators read or change the automatic update setting, never
@@ -22,9 +24,9 @@ import (
 func TestAutoUpdateSetting(t *testing.T) {
 	f := newServer(t)
 	ctx := context.Background()
-	k := &update.Checker{Client: &update.Client{API: "http://127.0.0.1:1"}, Current: "v0.1.0",
+	k := &autoupdate.Checker{Client: &release.Client{API: "http://127.0.0.1:1"}, Current: "v0.1.0",
 		RequestFile: filepath.Join(t.TempDir(), "request")}
-	f.api.AutoUpdate = &update.Auto{Source: k, Get: f.st.Setting, Set: f.st.SetSetting,
+	f.api.AutoUpdate = &autoupdate.Auto{Source: k, Get: f.st.Setting, Set: f.st.SetSetting,
 		Apply: func(context.Context, string) (string, error) { return "", nil }}
 
 	call := func(method, token, body string) (int, map[string]any) {

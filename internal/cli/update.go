@@ -14,6 +14,9 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/capikit/kit/autoupdate"
+	"github.com/capikit/kit/release"
+
 	"github.com/capikit/capibox/internal/app"
 	"github.com/capikit/capibox/internal/config"
 	"github.com/capikit/capibox/internal/update"
@@ -39,7 +42,7 @@ func (c *cli) updateCmd() *cobra.Command {
 			ctx, cancel := context.WithTimeout(cmd.Context(), 15*time.Minute)
 			defer cancel()
 			cfg := c.config()
-			client := &update.Client{Repository: cfg.UpdateRepository, Key: cfg.UpdatePublicKey, API: cfg.UpdateAPIURL, Download: cfg.UpdateDownloadURL}
+			client := update.Client(cfg)
 			show := newUpdateProgress()
 			client.Progress = show.on
 			self, err := os.Executable()
@@ -51,7 +54,7 @@ func (c *cli) updateCmd() *cobra.Command {
 			}
 			switch {
 			case request != "":
-				v, err := update.ApplyRequest(ctx, client, request, app.Version, self)
+				v, err := autoupdate.ApplyRequest(ctx, client, request, app.Version, self)
 				if err != nil {
 					show.fail()
 				} else {
@@ -74,7 +77,7 @@ func (c *cli) updateCmd() *cobra.Command {
 					show.done()
 					v = r.Version
 				}
-				if update.Valid(app.Version) && update.Compare(v, app.Version) == 0 {
+				if release.Valid(app.Version) && release.Compare(v, app.Version) == 0 {
 					fmt.Printf("%s is already installed\n", v)
 					return nil
 				}
@@ -85,14 +88,14 @@ func (c *cli) updateCmd() *cobra.Command {
 				}
 				show.done()
 				fmt.Printf("installed %s at %s (was %s)\n", v, self, app.Version)
-				return c.settle(ctx, cfg, self, v, restart, health, &update.Result{}, show)
+				return c.settle(ctx, cfg, self, v, restart, health, &autoupdate.Result{}, show)
 			}
 			r, err := client.Latest(ctx)
 			if err != nil {
 				return err
 			}
 			fmt.Printf("installed: %s\nlatest:    %s (%s)\n", app.Version, r.Version, r.URL)
-			if update.Valid(app.Version) && update.Compare(r.Version, app.Version) > 0 {
+			if release.Valid(app.Version) && release.Compare(r.Version, app.Version) > 0 {
 				fmt.Println("A new release is available: capibox local recover --install latest")
 			}
 			return nil
@@ -121,17 +124,17 @@ func restartUnit(ctx context.Context, unit string) error {
 // the service is restarted on it; failed says why it could not be installed. How
 // and when it ended is recorded beside the request, for the web app.
 func (c *cli) finish(ctx context.Context, cfg *config.Config, self, version, request, unit, health string, failed error, show *updateProgress) error {
-	res := update.Result{Version: version, From: app.Version}
+	res := autoupdate.Result{Version: version, From: app.Version}
 	if failed == nil {
 		fmt.Printf("installed %s (was %s)\n", version, app.Version)
 		failed = c.settle(ctx, cfg, self, version, unit, health, &res, show)
 	}
-	res.OK, res.At = failed == nil, time.Now()
+	res.OK = failed == nil
 	if failed != nil {
 		res.Error = failed.Error()
 	}
 	if version != "" {
-		if err := update.WriteResult(request, res); err != nil {
+		if err := autoupdate.WriteResult(request, res); err != nil {
 			fmt.Fprintln(os.Stderr, "could not record the result:", err)
 		}
 	}
@@ -143,7 +146,7 @@ var healthWait = 2 * time.Minute
 
 // settle restarts the service on the new binary and makes sure it came up;
 // if it did not, the binary that was replaced goes back and runs again.
-func (c *cli) settle(ctx context.Context, cfg *config.Config, self, version, unit, health string, res *update.Result, show *updateProgress) error {
+func (c *cli) settle(ctx context.Context, cfg *config.Config, self, version, unit, health string, res *autoupdate.Result, show *updateProgress) error {
 	if unit == "" {
 		return restartUnit(ctx, unit)
 	}
@@ -164,7 +167,7 @@ func (c *cli) settle(ctx context.Context, cfg *config.Config, self, version, uni
 		show.step("Waiting for %s to answer", version)
 		// asked on this machine: the certificate is for the public name
 		client := &http.Client{Timeout: 5 * time.Second, Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}}
-		err = update.WaitHealthy(ctx, client, health, version, healthWait)
+		err = autoupdate.WaitHealthy(ctx, client, health, update.Program.Name, version, healthWait)
 	}
 	if err == nil {
 		show.done()
@@ -173,7 +176,7 @@ func (c *cli) settle(ctx context.Context, cfg *config.Config, self, version, uni
 	show.fail()
 	fmt.Fprintln(os.Stderr, err)
 	show.step("Putting the previous version back")
-	if rerr := update.Rollback(self); rerr != nil {
+	if rerr := release.Rollback(self); rerr != nil {
 		show.fail()
 		return fmt.Errorf("%w; and the previous version could not be put back: %v", err, rerr)
 	}

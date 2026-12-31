@@ -116,7 +116,7 @@ A backup (`internal/backup`) copies the database without stopping it, and each v
 
 When it is asked to stop, the server starts nothing new and waits for the runs of jobs and the builds under way (`internal/drain`), while it goes on answering. A schedule that comes due meanwhile is written down, and starts when it is back. The ports belong to systemd (`capibox.socket`), so a visitor who arrives in between waits, and is not refused.
 
-An update (`internal/update`) begins with a backup. The server cannot replace its own program: it writes the version it wants in a file, and a unit that runs as root downloads it, checks the signature and the sum, replaces the program and restarts it. When the new version does not answer in two minutes, the one before comes back.
+An update (`autoupdate` and `release` of [kit](https://github.com/capikit/kit)) begins with a backup. The server cannot replace its own program: it writes the version it wants in a file, and a unit that runs as root downloads it, checks the signature and the sum, replaces the program and restarts it. When the new version does not answer in two minutes, the one before comes back.
 
 ## The panel
 

@@ -18,8 +18,9 @@ import (
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v3"
 
+	"github.com/capikit/kit/release"
+
 	"github.com/capikit/capibox/internal/infra/resource"
-	"github.com/capikit/capibox/internal/update"
 )
 
 // Contexts: capibox keeps one saved login per server ("context") in
@@ -139,7 +140,7 @@ func warnVersion(server string) {
 // olderThan reports whether release version a is older than b; builds that
 // are not releases compare as neither.
 func olderThan(a, b string) bool {
-	return update.Valid(a) && update.Valid(b) && update.Compare(a, b) < 0
+	return release.Valid(a) && release.Valid(b) && release.Compare(a, b) < 0
 }
 
 // --- ctl.yaml -------------------------------------------------------------------
