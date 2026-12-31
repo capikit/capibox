@@ -106,9 +106,9 @@ part go 'go test -coverpkg=./... -coverprofile="$OUT/cover.out" ./...'
 part web 'cd internal/ui/web && bun install --frozen-lockfile && bun run check && bun test src' bun
 part e2e 'CGO_ENABLED=0 go build -o "$OUT/capibox" . && cd internal/ui/web && CAPIBOX_BIN="$OUT/capibox" bun run e2e' bun
 wait
-part cover 'make cover-init && go run github.com/capikit/kit/cmd/covercheck -profile "$OUT/cover.out,cover-init.out" ${base:+-base $base}'
+part cover 'make cover-init && go run github.com/capikit/checks/cmd/covercheck -profile "$OUT/cover.out,cover-init.out" ${base:+-base $base}'
 part limits 'make limits' systemd-run
-part leaks 'go run github.com/capikit/kit/cmd/check-private "${base:-all}" HEAD &&
+part leaks 'go run github.com/capikit/checks/cmd/check-private "${base:-all}" HEAD &&
 	if command -v gitleaks >/dev/null; then gitleaks git --no-banner --redact --log-opts="${base:+$base..}HEAD" .; else echo "gitleaks is not here: CI runs it"; fi'
 wait
 part race 'make race' gcc

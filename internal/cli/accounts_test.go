@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capibox/internal/domain"
 	"github.com/capikit/capibox/internal/store"
-	"github.com/capikit/kit/auth"
 )
 
 // The accounts can be looked after on the server itself, straight on its

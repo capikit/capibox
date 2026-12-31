@@ -17,6 +17,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/go-chi/chi/v5"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capibox/internal/container"
 	"github.com/capikit/capibox/internal/container/containertest"
 	"github.com/capikit/capibox/internal/domain"
@@ -24,7 +25,6 @@ import (
 	"github.com/capikit/capibox/internal/infra/resource"
 	"github.com/capikit/capibox/internal/orchestrator"
 	"github.com/capikit/capibox/internal/runconfig"
-	"github.com/capikit/kit/auth"
 )
 
 // restSetup is newServer with the infrastructure manager able to keep

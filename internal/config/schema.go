@@ -3,7 +3,7 @@ package config
 import (
 	"bytes"
 	"fmt"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 	"sort"
 	"strconv"
 	"strings"

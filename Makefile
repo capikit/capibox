@@ -8,7 +8,7 @@ build: web backend ## the panel, then the single binary in dist/capibox
 
 web:
 	cd $(WEB) && bun install --frozen-lockfile && bun run build
-	go run github.com/capikit/kit/cmd/pack $(WEB)/build
+	go run github.com/capikit/release/cmd/pack $(WEB)/build
 
 # The official runc binaries the build embeds (internal/runc), checked against
 # the sums in the repository.
@@ -61,7 +61,7 @@ test: runc
 cover: runc
 	go test -coverpkg=./... -coverprofile=cover.out ./...
 	$(MAKE) cover-init
-	go run github.com/capikit/kit/cmd/covercheck -profile cover.out,cover-init.out -base origin/main
+	go run github.com/capikit/checks/cmd/covercheck -profile cover.out,cover-init.out -base origin/main
 
 # What a container's init runs is counted in a second pass (cover-init.out): it
 # has processes of its own, which the first does not see.

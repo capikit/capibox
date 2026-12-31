@@ -21,7 +21,7 @@ import (
 
 	"aead.dev/minisign"
 
-	"github.com/capikit/kit/signing"
+	"github.com/capikit/release/signing"
 
 	"github.com/capikit/capibox/internal/templates"
 	"github.com/capikit/capibox/internal/update"

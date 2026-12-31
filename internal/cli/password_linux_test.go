@@ -11,8 +11,8 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capibox/internal/store"
-	"github.com/capikit/kit/auth"
 )
 
 // typed puts a terminal in the place of the standard input, with this written

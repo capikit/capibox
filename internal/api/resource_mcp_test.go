@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capibox/internal/container"
 	"github.com/capikit/capibox/internal/domain"
-	"github.com/capikit/kit/auth"
 )
 
 // restVolumes keeps volumes as folders and has no images.

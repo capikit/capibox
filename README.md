@@ -22,7 +22,7 @@
 
 ## 🇺🇸 English
 
-> capibox is in beta (0.x): it works and it is tested, and things may still change before 1.0.
+> capibox is in beta (0.x): it works and it is tested, and things may still change before 1.0. There is no signed release yet, so the installer finds nothing to install: until then, build it from the code.
 
 You say what you want in a YAML file, with a command or in the browser. capibox starts it, checks that it works, opens it at an address with HTTPS and starts it again when it fails.
 
@@ -221,7 +221,7 @@ The panel does the same things, on a computer or on a phone:
 
 **Rode contêineres no seu próprio servidor, com um programa só que cuida deles.**
 
-> O capibox está em beta (0.x): funciona e é testado, e ainda pode mudar antes da versão 1.0.
+> O capibox está em beta (0.x): funciona e é testado, e ainda pode mudar antes da versão 1.0. Ainda não há uma versão assinada, e o instalador não encontra o que instalar: até lá, compile a partir do código.
 
 Você diz o que quer em um arquivo YAML, com um comando ou pelo navegador. O capibox inicia, confere se funciona, abre em um endereço com HTTPS e inicia de novo quando falha.
 
@@ -422,7 +422,7 @@ Os guias estão em inglês.
 
 **Ejecuta contenedores en tu propio servidor, con un solo programa que cuida de ellos.**
 
-> capibox está en beta (0.x): funciona y está probado, y todavía puede cambiar antes de la versión 1.0.
+> capibox está en beta (0.x): funciona y está probado, y todavía puede cambiar antes de la versión 1.0. Todavía no hay una versión firmada, y el instalador no encuentra qué instalar: hasta entonces, compílalo a partir del código.
 
 Dices lo que quieres en un archivo YAML, con un comando o en el navegador. capibox lo inicia, comprueba que funciona, lo abre en una dirección con HTTPS y lo inicia de nuevo cuando falla.
 

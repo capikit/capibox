@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/capikit/capibox/internal/config"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 func TestServedPorts(t *testing.T) {

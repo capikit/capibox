@@ -41,7 +41,7 @@ import (
 	"github.com/capikit/capibox/internal/templates"
 	"github.com/capikit/capibox/internal/ui"
 	"github.com/capikit/capibox/internal/update"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // Version is set at build time with -ldflags "-X github.com/capikit/capibox/internal/app.Version=...".

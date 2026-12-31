@@ -11,9 +11,9 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capibox/internal/ctl"
 	"github.com/capikit/capibox/internal/domain"
-	"github.com/capikit/kit/auth"
 )
 
 // CtlFileName is the file in data_dir that lets capibox on this machine

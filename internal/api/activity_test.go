@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capibox/internal/domain"
-	"github.com/capikit/kit/auth"
 )
 
 // What an agent changes over /api/v1/mcp is told apart from what a person changes: in

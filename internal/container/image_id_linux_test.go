@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/capikit/capibox/internal/oci"
-	"github.com/capikit/kit/docker"
+	"github.com/capikit/docker"
 )
 
 // A container may be started from one image exactly, by its id: it is called

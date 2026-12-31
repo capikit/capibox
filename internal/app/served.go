@@ -6,7 +6,7 @@ import (
 
 	"github.com/capikit/capibox/internal/config"
 	"github.com/capikit/capibox/internal/routing"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // servedPorts are the ports of this server open to anyone who can reach it:

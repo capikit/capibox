@@ -35,7 +35,7 @@ Containers go on running when the server stops. Delete the ones you made before 
 | A route of the API | The handler in `internal/api`, and its entry in `reference.go` with the access it needs |
 | A setting | `internal/config/schema.go`, then `go run . local config example > deploy/config.example.yaml` |
 | A table or a column | A new [migration](#the-database), and the type of the row in `internal/store` |
-| How a release is found, checked, installed or signed | [kit](https://github.com/capikit/kit), which other tools of the family use too. `internal/update` only says whose releases they are |
+| How a release is found, checked, installed or signed | [release](https://github.com/capikit/release), which other tools of the family use too. `internal/update` only says whose releases they are |
 | A screen | `internal/ui/web/src/routes`, its texts in three languages, and a line in `e2e/phone-targets.spec.ts` |
 | A message that people see | English in the code. When the panel shows it, its words in `said.json` |
 
@@ -157,14 +157,14 @@ What the code does:
 
 - [ ] Access: a new route is in `reference.go` with the right access, and loads what it needs within the workspace. A key that only reads changes nothing.
 - [ ] What comes in: it has a limit of size and is checked before it is used. Paths go through `os.Root`, values go to the database as parameters, and nothing that people write reaches a shell.
-- [ ] What goes out: a connection to an address that people choose goes through `kit/netguard`.
+- [ ] What goes out: a connection to an address that people choose goes through `netguard`.
 - [ ] What is shown: a file that people sent is never served as a page of the panel.
 - [ ] Accounts: checking a password has a limit of tries, and signing in is always in the activity log.
 - [ ] Activity: every change is written there, with who made it.
 - [ ] Libraries: a new one has a permissive licence, is looked after, and has a fixed version. A download is checked by its sum.
 - [ ] Tests: a correction of security has one that fails without it.
 
-`go run github.com/capikit/kit/cmd/check-private origin/main HEAD` looks for addresses, keys and home folders in what a branch adds, and `go run github.com/capikit/kit/cmd/check-private all HEAD` in the whole history, before the first push of a repository. CI runs it, and gitleaks too. A line that has to stay ends with `private-check: ignore`.
+`go run github.com/capikit/checks/cmd/check-private origin/main HEAD` looks for addresses, keys and home folders in what a branch adds, and `go run github.com/capikit/checks/cmd/check-private all HEAD` in the whole history, before the first push of a repository. CI runs it, and gitleaks too. A line that has to stay ends with `private-check: ignore`.
 
 If something leaked, change the key or the password first. Taking it out of the code comes after, because copies of the repository already have it.
 

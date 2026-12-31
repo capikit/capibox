@@ -15,7 +15,7 @@ import (
 
 	"github.com/capikit/capibox/internal/oci"
 	"github.com/capikit/capibox/internal/signals"
-	"github.com/capikit/kit/docker"
+	"github.com/capikit/docker"
 )
 
 // Docker runs capibox's containers on a Docker daemon instead of the

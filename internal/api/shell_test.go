@@ -13,9 +13,9 @@ import (
 
 	"github.com/coder/websocket"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capibox/internal/container"
 	"github.com/capikit/capibox/internal/domain"
-	"github.com/capikit/kit/auth"
 )
 
 // shellEngine has one running container whose terminal repeats what is typed.

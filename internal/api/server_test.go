@@ -12,13 +12,13 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capibox/internal/crypto"
 	"github.com/capikit/capibox/internal/ctl"
 	"github.com/capikit/capibox/internal/domain"
 	"github.com/capikit/capibox/internal/drain"
 	"github.com/capikit/capibox/internal/infra"
 	"github.com/capikit/capibox/internal/store"
-	"github.com/capikit/kit/auth"
 )
 
 // fixture is a server to test against, with an administrator who owns a

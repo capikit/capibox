@@ -19,9 +19,9 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capibox/internal/domain"
 	"github.com/capikit/capibox/internal/store"
-	"github.com/capikit/kit/auth"
 )
 
 // MCP sign-in: the MCP authorization spec (2025-06-18), which is OAuth 2.1

@@ -8,7 +8,12 @@ ignore ./internal/ui/web/node_modules
 require (
 	aead.dev/minisign v0.3.0
 	github.com/caddyserver/certmagic v0.25.6
-	github.com/capikit/kit v0.1.1
+	github.com/capikit/auth v0.1.0
+	github.com/capikit/docker v0.1.0
+	github.com/capikit/netguard v0.1.0
+	github.com/capikit/release v0.1.0
+	github.com/capikit/vault v0.1.0
+	github.com/capikit/wallcron v0.1.0
 	github.com/coder/websocket v1.8.16
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-sql-driver/mysql v1.11.0
@@ -39,6 +44,7 @@ require (
 require (
 	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/caddyserver/zerossl v0.1.6 // indirect
+	github.com/capikit/checks v0.1.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/docker/cli v29.7.2+incompatible // indirect
 	github.com/docker/docker-credential-helpers v0.9.3 // indirect
@@ -92,4 +98,10 @@ require (
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.11.0 // indirect
 	modernc.org/sqlite v1.46.1 // indirect
+)
+
+tool (
+	github.com/capikit/checks/cmd/check-private
+	github.com/capikit/checks/cmd/covercheck
+	github.com/capikit/checks/cmd/licenses
 )

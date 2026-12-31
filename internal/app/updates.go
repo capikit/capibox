@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/capikit/kit/autoupdate"
+	"github.com/capikit/release/autoupdate"
 
 	"github.com/capikit/capibox/internal/backup"
 	"github.com/capikit/capibox/internal/domain"
