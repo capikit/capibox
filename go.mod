@@ -8,6 +8,7 @@ ignore ./internal/ui/web/node_modules
 require (
 	aead.dev/minisign v0.3.0
 	github.com/caddyserver/certmagic v0.25.6
+	github.com/capikit/kit v0.1.1
 	github.com/coder/websocket v1.8.16
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-sql-driver/mysql v1.11.0
