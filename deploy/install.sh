@@ -29,7 +29,7 @@ REPO="${CAPIBOX_REPO:-capikit/capibox}"
 DOWNLOAD_URL="${CAPIBOX_DOWNLOAD_URL:-https://github.com}"
 # The minisign key the releases are signed with (internal/update/release.pub). A
 # repository of your own signs with its own key.
-PUBLIC_KEY="${CAPIBOX_PUBLIC_KEY:-RWRH0Eni+ZDSEqqxHVeIroK9xtEjSWrQAhrn5Y8QIsWYdCJcASfAj2Rw}"
+PUBLIC_KEY="${CAPIBOX_PUBLIC_KEY:-RWQX4dS0hN1LnnBen2VJ0lLEZoCegZ63vuY0mEg6mIIQLVbHqrQr0wN8}"
 UNIT=/etc/systemd/system/capibox.service
 # Reads 1 where only listed programs may run containers.
 USERNS="${CAPIBOX_USERNS:-/proc/sys/kernel/apparmor_restrict_unprivileged_userns}"
