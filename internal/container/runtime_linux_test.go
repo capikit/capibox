@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 	"os"
 	"strings"
 	"testing"
@@ -139,7 +139,7 @@ func TestDockerControls(t *testing.T) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	defer srv.Close()
-	c, _ := docker.New(srv.URL)
+	c, _ := containers.New(srv.URL)
 	d := Docker{C: c}
 	ctx := context.Background()
 	if err := d.Signal(ctx, "a", "nope"); err == nil {

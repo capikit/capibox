@@ -10,7 +10,7 @@ import (
 
 	"github.com/capikit/capibox/internal/config"
 	"github.com/capikit/capibox/internal/container"
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 )
 
 // containerEngine picks what runs the containers. "auto" prefers the built-in
@@ -26,7 +26,7 @@ func containerEngine(cfg *config.Config, log *slog.Logger) (container.Engine, er
 		log.Info("containers are disabled")
 		return nil, nil
 	case "docker":
-		dock, err := docker.New(cfg.DockerHost)
+		dock, err := containers.New(cfg.DockerHost)
 		if err != nil {
 			return nil, err
 		}
@@ -55,7 +55,7 @@ func containerEngine(cfg *config.Config, log *slog.Logger) (container.Engine, er
 		return nil, err
 	}
 	// Fall back to a Docker daemon the server's user can already reach.
-	if dock, derr := docker.New(cfg.DockerHost); derr == nil {
+	if dock, derr := containers.New(cfg.DockerHost); derr == nil {
 		vctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		_, verr := dock.Version(vctx)
 		cancel()

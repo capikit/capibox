@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	"github.com/capikit/capibox/internal/oci"
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 )
 
 // A container may be started from one image exactly, by its id: it is called
@@ -65,7 +65,7 @@ func TestDockerRunFromAnImagesID(t *testing.T) {
 		}
 	}))
 	defer srv.Close()
-	c, err := docker.New(srv.URL)
+	c, err := containers.New(srv.URL)
 	if err != nil {
 		t.Fatal(err)
 	}

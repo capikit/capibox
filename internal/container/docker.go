@@ -15,12 +15,12 @@ import (
 
 	"github.com/capikit/capibox/internal/oci"
 	"github.com/capikit/capibox/internal/signals"
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 )
 
 // Docker runs capibox's containers on a Docker daemon instead of the
 // built-in engine.
-type Docker struct{ C *docker.Client }
+type Docker struct{ C *containers.Client }
 
 func (d Docker) Name() string { return "docker" }
 
@@ -56,8 +56,8 @@ func dockerDenied(err error) bool {
 	return false
 }
 
-func (d Docker) spec(s Spec) docker.ContainerSpec {
-	ds := docker.ContainerSpec{Name: s.Name, Image: s.Image, Cmd: s.Cmd, Entrypoint: s.Entrypoint, Env: s.Env,
+func (d Docker) spec(s Spec) containers.ContainerSpec {
+	ds := containers.ContainerSpec{Name: s.Name, Image: s.Image, Cmd: s.Cmd, Entrypoint: s.Entrypoint, Env: s.Env,
 		Labels: s.Labels, WorkingDir: s.WorkDir, User: s.User, MemoryMB: s.MemoryMB, CPUs: s.CPUs, AutoRemove: s.AutoRemove,
 		StopSignal: s.StopSignal, StopTimeout: s.StopTimeout, ReadOnly: s.ReadOnly, DNS: s.DNS}
 	if s.ImageID != "" {
@@ -94,10 +94,10 @@ func (d Docker) spec(s Spec) docker.ContainerSpec {
 		if ip == "" {
 			ip = "127.0.0.1"
 		}
-		ds.Ports = append(ds.Ports, docker.Port{HostIP: ip, HostPort: p.Host, ContainerPort: p.Container})
+		ds.Ports = append(ds.Ports, containers.Port{HostIP: ip, HostPort: p.Host, ContainerPort: p.Container})
 	}
 	for _, m := range s.Mounts {
-		ds.Mounts = append(ds.Mounts, docker.Mount{Source: m.Source, Target: m.Target, ReadOnly: m.ReadOnly})
+		ds.Mounts = append(ds.Mounts, containers.Mount{Source: m.Source, Target: m.Target, ReadOnly: m.ReadOnly})
 	}
 	return ds
 }
@@ -206,7 +206,7 @@ func (d Docker) Wait(ctx context.Context, id string) (int, error) {
 }
 
 func wrap(err error) error {
-	if errors.Is(err, docker.ErrNotFound) {
+	if errors.Is(err, containers.ErrNotFound) {
 		return ErrNotFound
 	}
 	return err
@@ -257,7 +257,7 @@ func (d Docker) Volumes(ctx context.Context) ([]VolumeInfo, error) {
 // RemoveVolume deletes a volume; the daemon refuses while a container uses it.
 func (d Docker) RemoveVolume(ctx context.Context, name string) error {
 	err := d.C.RemoveVolume(ctx, name, false)
-	if errors.Is(err, docker.ErrNotFound) {
+	if errors.Is(err, containers.ErrNotFound) {
 		return ErrNotFound
 	}
 	return err

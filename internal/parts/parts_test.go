@@ -11,7 +11,7 @@ import (
 )
 
 // The packages of capibox are under root. What the tools of the family share is
-// a library of its own: "capikit/docker" is github.com/capikit/docker.
+// a library of its own: "capikit/containers" is github.com/capikit/containers.
 const (
 	root    = "github.com/capikit/capibox/internal/"
 	library = "github.com/"
@@ -30,7 +30,7 @@ var parts = []struct {
 	packages []string
 	mayUse   []string
 }{
-	{"engine (runs containers)", []string{"container", "oci", "runc", "capikit/docker", "build", "runconfig", "infra/supply"}, nil},
+	{"engine (runs containers)", []string{"container", "oci", "runc", "capikit/containers", "build", "runconfig", "infra/supply"}, nil},
 	{"manager (keeps them running)", []string{"orchestrator", "jobs", "imagepull", "infra/workload"}, []string{"engine (runs containers)"}},
 	{"gateway (receives visitors)", []string{"routing", "dnscert", "infra/gateway"}, nil},
 	{"access (who may come in)", []string{"firewall", "capikit/auth", "infra/access"}, nil},
