@@ -18,7 +18,7 @@ import (
 
 	"aead.dev/minisign"
 
-	"github.com/capikit/capibox/internal/netguard"
+	"github.com/capikit/kit/netguard"
 )
 
 const cacheFile = "template: cache\ntitle: Cache\nhelp: keeps things at hand\ncontainer: {image: \"cache:1\"}\n"

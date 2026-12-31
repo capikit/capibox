@@ -20,7 +20,6 @@ import (
 
 	"github.com/capikit/kit/autoupdate"
 
-	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/autodeploy"
 	"github.com/capikit/capibox/internal/backup"
 	"github.com/capikit/capibox/internal/container"
@@ -31,6 +30,7 @@ import (
 	"github.com/capikit/capibox/internal/infra/supply"
 	"github.com/capikit/capibox/internal/routing"
 	"github.com/capikit/capibox/internal/store"
+	"github.com/capikit/kit/auth"
 )
 
 // Deps are the collaborators of the API.

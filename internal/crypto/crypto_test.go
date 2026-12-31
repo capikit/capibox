@@ -1,95 +1,46 @@
-package crypto_test
+package crypto
 
 import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"strings"
 	"testing"
-
-	"github.com/capikit/capibox/internal/crypto"
 )
 
-func key(t *testing.T) []byte {
-	t.Helper()
-	k, err := base64.StdEncoding.DecodeString(crypto.GenerateKey())
-	if err != nil {
-		t.Fatal(err)
-	}
-	return k
-}
-
-func TestEnvelopeRoundTripAndIsolation(t *testing.T) {
+// What capibox sealed before its vault came from kit still opens. A database in use
+// depends on this: do not make these values again.
+func TestSealedBefore(t *testing.T) {
 	ctx := context.Background()
-	keys := &crypto.MemoryKeys{}
-	master := key(t)
-	v, _ := crypto.NewVault(master, keys)
-
-	a, err := v.Encrypt(ctx, "ws-a", []byte("token-a"))
+	wrapped, err := base64.StdEncoding.DecodeString("xiE53gnbAeAnWJOte14NivqgnI+0XKxU5tP6J6zsXfdJqNm5VaLPuWLQaG0qDMLVxkVglXup546WuOCv")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !crypto.IsSealed(a) {
-		t.Fatal("value is not in the envelope format")
-	}
-	got, err := v.Decrypt(ctx, "ws-a", a)
-	if err != nil || string(got) != "token-a" {
-		t.Fatalf("round trip: %q %v", got, err)
-	}
-	if _, err := v.Decrypt(ctx, "ws-b", a); err == nil {
-		t.Fatal("a secret of workspace A opened as workspace B")
-	}
-	b, _ := v.Encrypt(ctx, "ws-b", []byte("token-b"))
-	ka, _ := keys.ActiveDataKey(ctx, "ws-a")
-	kb, _ := keys.ActiveDataKey(ctx, "ws-b")
-	if ka == nil || kb == nil || ka.ID == kb.ID {
-		t.Fatal("each workspace must get its own data key")
-	}
-
-	// A fresh vault (new process) with the same master key opens both.
-	v2, _ := crypto.NewVault(master, keys)
-	if got, err := v2.Decrypt(ctx, "ws-b", b); err != nil || string(got) != "token-b" {
-		t.Fatalf("reopen: %q %v", got, err)
-	}
-
-	// The wrong master key is refused clearly.
-	v3, _ := crypto.NewVault(key(t), keys)
-	if err := v3.Check(ka); !errors.Is(err, crypto.ErrWrongMasterKey) {
-		t.Fatalf("wrong master key: %v", err)
-	}
-}
-
-func TestRewrapKeepsSecretsReadable(t *testing.T) {
-	ctx := context.Background()
-	keys := &crypto.MemoryKeys{}
-	oldKey, newKey := key(t), key(t)
-	v, _ := crypto.NewVault(oldKey, keys)
-	sealed, _ := v.Encrypt(ctx, "ws", []byte("secret"))
-
-	oldC, _ := crypto.MasterCipher(oldKey)
-	newC, _ := crypto.MasterCipher(newKey)
-	k, _ := keys.ActiveDataKey(ctx, "ws")
-	raw, err := crypto.Unwrap(oldC, k)
+	sealed, err := base64.StdEncoding.DecodeString("TEZ2MhNka19qS0pZdTUyZDBxYjB2Ulg5qFtNu6eAIOTzLQZO3gLjSElGuTw3AUbA3uINYvKdtXf5jtc=")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if k.Wrapped, err = crypto.Wrap(newC, k.ID, k.WorkspaceID, raw); err != nil {
+	keys := &MemoryKeys{}
+	if err := keys.CreateDataKey(ctx, &DataKey{ID: "dk_jKJYu52d0qb0vRX9", WorkspaceID: "ws1", Wrapped: wrapped, Active: true}); err != nil {
 		t.Fatal(err)
 	}
-
-	v2, _ := crypto.NewVault(newKey, keys)
-	if got, err := v2.Decrypt(ctx, "ws", sealed); err != nil || string(got) != "secret" {
-		t.Fatalf("after rewrap: %q %v", got, err)
+	v, err := NewVault([]byte("0123456789abcdef0123456789abcdef"), keys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := v.Decrypt(ctx, "ws1", sealed); err != nil || string(got) != "made up" {
+		t.Fatalf("%q %v", got, err)
 	}
 }
 
-func TestParseKey(t *testing.T) {
-	if _, err := crypto.ParseKey("", "", crypto.EnvMasterKey); !errors.Is(err, crypto.ErrNoMasterKey) {
-		t.Fatalf("missing key: %v", err)
+func TestMasterKeyFromEnv(t *testing.T) {
+	t.Setenv("CAPIBOX_MASTER_KEY_FILE", "")
+	t.Setenv("CAPIBOX_MASTER_KEY", "")
+	if _, err := MasterKeyFromEnv(); !errors.Is(err, ErrNoMasterKey) || !strings.Contains(err.Error(), "capibox local keygen") {
+		t.Errorf("without a key: %v", err)
 	}
-	if _, err := crypto.ParseKey("c2hvcnQ=", "", crypto.EnvMasterKey); err == nil {
-		t.Fatal("short key accepted")
-	}
-	if _, err := crypto.ParseKey(crypto.GenerateKey(), "", crypto.EnvMasterKey); err != nil {
-		t.Fatal(err)
+	t.Setenv("CAPIBOX_MASTER_KEY", GenerateKey())
+	if _, err := MasterKeyFromEnv(); err != nil {
+		t.Error(err)
 	}
 }

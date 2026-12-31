@@ -5,8 +5,8 @@ import (
 	"strconv"
 
 	"github.com/capikit/capibox/internal/config"
-	"github.com/capikit/capibox/internal/netguard"
 	"github.com/capikit/capibox/internal/routing"
+	"github.com/capikit/kit/netguard"
 )
 
 // servedPorts are the ports of this server open to anyone who can reach it:

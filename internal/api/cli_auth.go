@@ -12,8 +12,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 // Signing in a terminal through the browser (capibox login URL), like
@@ -193,7 +193,7 @@ func (s *Server) answerCLIAuth(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, domain.Invalid("workspace", "choose one of your workspaces"))
 		return
 	}
-	token, shown, hash, err := auth.NewKey()
+	token, shown, hash, err := auth.NewKey(domain.KeyPrefix)
 	if err != nil {
 		s.fail(w, r, err)
 		return

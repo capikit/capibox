@@ -85,14 +85,14 @@ Certificates come from Let's Encrypt with the library certmagic (`routing/acme.g
 
 ## Who may do what
 
-- Signing in (`internal/auth`): passwords are kept as argon2id. Sessions and API keys are random, and only their hash is kept.
+- Signing in (`kit/auth`): passwords are kept as argon2id. Sessions and API keys are random, and only their hash is kept.
 - Roles: `domain.Role.Can` has the table of viewer, editor, admin and owner. A route under `/workspaces/{ws}` first checks that the person is a member and then loads what is asked within that workspace, so the id of another one is not found.
 - Secrets: a container only stores the names. Giving it a secret that it did not read before needs the right to manage secrets, because a container can print what it gets.
-- The way out (`internal/netguard`): every connection to an address that a person chose, and all that containers open, is checked by the address it resolves to, at the moment of connecting. The server itself and private networks are refused.
+- The way out (`kit/netguard`): every connection to an address that a person chose, and all that containers open, is checked by the address it resolves to, at the moment of connecting. The server itself and private networks are refused.
 
 ## Secrets and the master key
 
-`internal/crypto` seals values with AES-256-GCM. Each workspace has a data key, kept in the database, sealed by the master key. The master key is only in memory: it comes from the environment or from a file, and a service gets it from systemd, which keeps it encrypted for that machine.
+`internal/crypto`, over `kit/vault`, seals values with AES-256-GCM. Each workspace has a data key, kept in the database, sealed by the master key. The master key is only in memory: it comes from the environment or from a file, and a service gets it from systemd, which keeps it encrypted for that machine.
 
 Changing the master key seals the data keys again, and touches no secret. A sealed value also carries its workspace, so it does not open in another. The server does not start with a wrong key.
 

@@ -28,7 +28,7 @@ import (
 
 	"github.com/capikit/capibox/internal/build"
 
-	"github.com/capikit/capibox/internal/netguard"
+	"github.com/capikit/kit/netguard"
 )
 
 // The test binary doubles as the container init, like capibox's main.

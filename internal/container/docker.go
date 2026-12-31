@@ -13,9 +13,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/capikit/capibox/internal/docker"
 	"github.com/capikit/capibox/internal/oci"
 	"github.com/capikit/capibox/internal/signals"
+	"github.com/capikit/kit/docker"
 )
 
 // Docker runs capibox's containers on a Docker daemon instead of the

@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 // What an agent changes over /api/v1/mcp is told apart from what a person changes: in
@@ -25,7 +25,7 @@ func TestTheActivityTellsAgentsApart(t *testing.T) {
 	code, body = s.restDo(t, "POST", "/infra/config", s.editor, `{"name":"by-hand","project":"Shop","data":{"A":"1"}}`)
 	restWant(t, code, body, 200, "created")
 
-	token, shown, hash, err := auth.NewKey()
+	token, shown, hash, err := auth.NewKey(domain.KeyPrefix)
 	if err != nil {
 		t.Fatal(err)
 	}

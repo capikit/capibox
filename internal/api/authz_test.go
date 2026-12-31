@@ -13,10 +13,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/container"
 	"github.com/capikit/capibox/internal/domain"
 	"github.com/capikit/capibox/internal/jobs"
+	"github.com/capikit/kit/auth"
 )
 
 // tenants is the server's admin with workspace A, and a second user who

@@ -30,7 +30,7 @@ import (
 
 	"github.com/capikit/capibox/internal/domain"
 	"github.com/capikit/capibox/internal/oci"
-	"github.com/capikit/capibox/internal/wallcron"
+	"github.com/capikit/kit/wallcron"
 )
 
 // Format is the version of the archive layout.

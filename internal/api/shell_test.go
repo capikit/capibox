@@ -13,9 +13,9 @@ import (
 
 	"github.com/coder/websocket"
 
-	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/container"
 	"github.com/capikit/capibox/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 // shellEngine has one running container whose terminal repeats what is typed.
@@ -69,7 +69,7 @@ func TestContainerTerminal(t *testing.T) {
 	if _, res, err := dial(admin, "https://elsewhere.example"); err == nil || res == nil || res.StatusCode != http.StatusForbidden {
 		t.Fatalf("a page of another site: %v %v", res, err)
 	}
-	token, hash, _ := auth.NewToken(auth.KeyPrefix)
+	token, hash, _ := auth.NewToken(domain.KeyPrefix)
 	if _, err := f.st.CreateAPIKey(ctx, f.admin.ID, "reader", token[:10], hash, []string{"api"}, true); err != nil {
 		t.Fatal(err)
 	}

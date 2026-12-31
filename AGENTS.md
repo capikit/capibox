@@ -51,7 +51,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 - **Every change has tests**, and `make cover` checks the 85% and `.coverage-baseline`.
 - **Every change is reviewed for security** with [this list](docs/development.md#security-review), and
   the pull request says what was looked at. What is loaded belongs to the workspace, input has a
-  limit, connections to addresses that people choose go through `internal/netguard`.
+  limit, connections to addresses that people choose go through `kit/netguard`.
 - **Nothing private anywhere**: code, tests, docs, commits, messages.
   `go run github.com/capikit/kit/cmd/check-private` looks.
 - **Every text of the panel goes through `t()`**, with the three languages in
@@ -107,14 +107,13 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/orchestrator` | keeps containers as asked: copies, health, updates, going back, sleep |
 | `internal/jobs` | runs of jobs, their schedules, and containers that run once |
 | `internal/container` | the container engine, with `oci` (images), `build` (recipes) and `runc` |
-| `internal/docker` | the other engine, for a machine that has it already |
 | `internal/runconfig` | variables and files from secrets and configs, read as a container starts |
 | `internal/routing` | from an address to a container: domains, HTTPS, published ports, their log |
 | `internal/firewall`, `dnscert` | who may come in; HTTPS on a private network, proved through DNS |
-| `internal/netguard` | the way out, to addresses that people choose |
-| `internal/auth`, `crypto` | passwords, sessions and keys; the secrets under the master key |
+| `internal/crypto` | whose the sealed secrets are, and where the master key comes from |
+| `github.com/capikit/kit` | what the tools share, in a repository of its own: `release` and `autoupdate`, `auth` (passwords and keys), `vault` (sealed secrets), `netguard` (the way out), `docker` (its client), `wallcron` (schedules) |
 | `internal/events`, `imagepull` | the history of each resource |
-| `internal/drain`, `wallcron`, `signals` | stopping without cutting work; schedules; stop signals |
+| `internal/drain`, `signals` | stopping without cutting work; stop signals |
 | `internal/backup`, `update` | copies of the whole server; whose releases these are (kit finds and installs them) |
 | `internal/templates`, `autodeploy` | the list of templates; the manifests folder |
 | `internal/service`, `deploy/` | the systemd service; `install.sh` and the example of settings |

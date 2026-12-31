@@ -19,7 +19,7 @@ import (
 	"github.com/google/go-containerregistry/pkg/v1/remote"
 	"github.com/google/go-containerregistry/pkg/v1/remote/transport"
 
-	"github.com/capikit/capibox/internal/netguard"
+	"github.com/capikit/kit/netguard"
 )
 
 // ErrUnauthorized means the registry refused the pull: the image is

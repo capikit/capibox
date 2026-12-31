@@ -12,13 +12,13 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/crypto"
 	"github.com/capikit/capibox/internal/ctl"
 	"github.com/capikit/capibox/internal/domain"
 	"github.com/capikit/capibox/internal/drain"
 	"github.com/capikit/capibox/internal/infra"
 	"github.com/capikit/capibox/internal/store"
+	"github.com/capikit/kit/auth"
 )
 
 // fixture is a server to test against, with an administrator who owns a
@@ -77,7 +77,7 @@ func newServer(t *testing.T, set ...func(*Deps)) *fixture {
 // key mints an API key for a user, as the panel would.
 func (f *fixture) key(t *testing.T, userID, name string) string {
 	t.Helper()
-	key, shown, hash, err := auth.NewKey()
+	key, shown, hash, err := auth.NewKey(domain.KeyPrefix)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -183,7 +183,7 @@ func TestCommandsReachTheWorkspace(t *testing.T) {
 
 	// Keys, accounts and the activity log; making keys stays with a person
 	// signed in to the panel.
-	has(t, cliOK(t, "key"), "laptop", auth.KeyPrefix)
+	has(t, cliOK(t, "key"), "laptop", domain.KeyPrefix)
 	has(t, cliOK(t, "admin", "user"), "admin@example.com", "ana@example.com")
 	has(t, cliOK(t, "workspace", "audit", "--limit", "200"), "project.create", "member.add", "api-key")
 	has(t, cliOK(t, "workspace", "audit", "--action", "member.", "-o", "csv"), "member.remove")

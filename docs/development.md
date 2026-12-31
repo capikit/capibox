@@ -157,7 +157,7 @@ What the code does:
 
 - [ ] Access: a new route is in `reference.go` with the right access, and loads what it needs within the workspace. A key that only reads changes nothing.
 - [ ] What comes in: it has a limit of size and is checked before it is used. Paths go through `os.Root`, values go to the database as parameters, and nothing that people write reaches a shell.
-- [ ] What goes out: a connection to an address that people choose goes through `internal/netguard`.
+- [ ] What goes out: a connection to an address that people choose goes through `kit/netguard`.
 - [ ] What is shown: a file that people sent is never served as a page of the panel.
 - [ ] Accounts: checking a password has a limit of tries, and signing in is always in the activity log.
 - [ ] Activity: every change is written there, with who made it.

@@ -17,7 +17,6 @@ import (
 	"github.com/coder/websocket"
 	"github.com/go-chi/chi/v5"
 
-	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/container"
 	"github.com/capikit/capibox/internal/container/containertest"
 	"github.com/capikit/capibox/internal/domain"
@@ -25,6 +24,7 @@ import (
 	"github.com/capikit/capibox/internal/infra/resource"
 	"github.com/capikit/capibox/internal/orchestrator"
 	"github.com/capikit/capibox/internal/runconfig"
+	"github.com/capikit/kit/auth"
 )
 
 // restSetup is newServer with the infrastructure manager able to keep
@@ -409,7 +409,7 @@ func TestResourceStreamsRefused(t *testing.T) {
 	}
 
 	// A read-only key opens no terminal or tunnel, even with a GET.
-	token, hash, _ := auth.NewToken(auth.KeyPrefix)
+	token, hash, _ := auth.NewToken(domain.KeyPrefix)
 	if _, err := s.st.CreateAPIKey(context.Background(), s.fixture.admin.ID, "reader", token[:10], hash, []string{"api"}, true); err != nil {
 		t.Fatal(err)
 	}

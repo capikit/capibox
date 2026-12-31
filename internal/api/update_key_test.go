@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 // An administrator's key of capibox may ask for an update; a read-only key
@@ -32,14 +32,14 @@ func TestUpdateAskedWithAKey(t *testing.T) {
 	if code := post(os.Getenv("CAPIBOX_TOKEN")); code != http.StatusBadRequest {
 		t.Fatalf("an administrator's key: %d", code)
 	}
-	token, hash, _ := auth.NewToken(auth.KeyPrefix)
+	token, hash, _ := auth.NewToken(domain.KeyPrefix)
 	if _, err := f.st.CreateAPIKey(ctx, f.admin.ID, "reader", token[:10], hash, []string{"api"}, true); err != nil {
 		t.Fatal(err)
 	}
 	if code := post(token); code != http.StatusForbidden {
 		t.Fatalf("a read-only key: %d", code)
 	}
-	mcp, hash, _ := auth.NewToken(auth.KeyPrefix)
+	mcp, hash, _ := auth.NewToken(domain.KeyPrefix)
 	if _, err := f.st.CreateAPIKey(ctx, f.admin.ID, "agent", mcp[:10], hash, []string{"mcp"}, false); err != nil {
 		t.Fatal(err)
 	}

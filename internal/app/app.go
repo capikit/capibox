@@ -34,7 +34,6 @@ import (
 	"github.com/capikit/capibox/internal/infra/resource"
 	"github.com/capikit/capibox/internal/infra/supply"
 	"github.com/capikit/capibox/internal/jobs"
-	"github.com/capikit/capibox/internal/netguard"
 	"github.com/capikit/capibox/internal/orchestrator"
 	"github.com/capikit/capibox/internal/routing"
 	"github.com/capikit/capibox/internal/runconfig"
@@ -42,6 +41,7 @@ import (
 	"github.com/capikit/capibox/internal/templates"
 	"github.com/capikit/capibox/internal/ui"
 	"github.com/capikit/capibox/internal/update"
+	"github.com/capikit/kit/netguard"
 )
 
 // Version is set at build time with -ldflags "-X github.com/capikit/capibox/internal/app.Version=...".

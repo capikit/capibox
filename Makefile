@@ -76,7 +76,7 @@ limits: runc
 # The race detector, on the packages that do several things at a time.
 race: runc
 	go test -race ./internal/app ./internal/autodeploy ./internal/backup ./internal/drain ./internal/events ./internal/firewall \
-		./internal/jobs ./internal/orchestrator ./internal/routing ./internal/templates ./internal/wallcron
+		./internal/jobs ./internal/orchestrator ./internal/routing ./internal/templates
 
 # Browser tests on a throwaway server built from this tree.
 e2e: build

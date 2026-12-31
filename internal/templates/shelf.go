@@ -17,7 +17,7 @@ import (
 	"aead.dev/minisign"
 
 	"github.com/capikit/capibox/internal/infra/resource"
-	"github.com/capikit/capibox/internal/netguard"
+	"github.com/capikit/kit/netguard"
 )
 
 // Source is where the list comes from.

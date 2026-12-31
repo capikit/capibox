@@ -10,7 +10,7 @@ import (
 
 	"github.com/capikit/capibox/internal/config"
 	"github.com/capikit/capibox/internal/container"
-	"github.com/capikit/capibox/internal/docker"
+	"github.com/capikit/kit/docker"
 )
 
 // containerEngine picks what runs the containers. "auto" prefers the built-in

@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 
-	"github.com/capikit/capibox/internal/docker"
+	"github.com/capikit/kit/docker"
 	"os"
 	"strings"
 	"testing"

@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/capikit/capibox/internal/netguard"
+	"github.com/capikit/kit/netguard"
 
 	"gvisor.dev/gvisor/pkg/tcpip"
 	"gvisor.dev/gvisor/pkg/tcpip/adapters/gonet"

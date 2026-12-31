@@ -15,8 +15,8 @@ import (
 	"github.com/capikit/kit/autoupdate"
 	"github.com/capikit/kit/release"
 
-	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 // Only administrators read or change the automatic update setting, never
@@ -73,7 +73,7 @@ func TestAutoUpdateSetting(t *testing.T) {
 		t.Fatalf("audit: %d events", len(evs))
 	}
 
-	reader, hash, _ := auth.NewToken(auth.KeyPrefix)
+	reader, hash, _ := auth.NewToken(domain.KeyPrefix)
 	if _, err := f.st.CreateAPIKey(ctx, f.admin.ID, "reader", reader[:10], hash, []string{"api"}, true); err != nil {
 		t.Fatal(err)
 	}

@@ -17,7 +17,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/capikit/capibox/internal/auth"
+	"github.com/capikit/kit/auth"
 )
 
 // The MCP endpoint lets AI agents look after the server's containers. The

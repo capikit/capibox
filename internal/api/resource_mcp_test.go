@@ -7,8 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/capikit/capibox/internal/auth"
 	"github.com/capikit/capibox/internal/container"
+	"github.com/capikit/capibox/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 // restVolumes keeps volumes as folders and has no images.
@@ -19,7 +20,7 @@ func (restVolumes) Images(context.Context) ([]container.ImageInfo, error) { retu
 // restMCP calls an MCP tool with a key of the mcp scope of a user.
 func (s *restSetup) restMCP(t *testing.T, userID string) func(tool string, args map[string]any) (string, error) {
 	t.Helper()
-	token, shown, hash, err := auth.NewKey()
+	token, shown, hash, err := auth.NewKey(domain.KeyPrefix)
 	if err != nil {
 		t.Fatal(err)
 	}

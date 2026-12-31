@@ -25,7 +25,7 @@ import (
 	"github.com/capikit/capibox/internal/events"
 	"github.com/capikit/capibox/internal/imagepull"
 	"github.com/capikit/capibox/internal/runconfig"
-	"github.com/capikit/capibox/internal/wallcron"
+	"github.com/capikit/kit/wallcron"
 )
 
 // LabelJob marks a job's containers.
