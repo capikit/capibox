@@ -52,7 +52,8 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 - **Every change is reviewed for security** with [this list](docs/development.md#security-review), and
   the pull request says what was looked at. What is loaded belongs to the workspace, input has a
   limit, connections to addresses that people choose go through `internal/netguard`.
-- **Nothing private anywhere**: code, tests, docs, commits, messages. `scripts/check-private.sh` looks.
+- **Nothing private anywhere**: code, tests, docs, commits, messages.
+  `go run github.com/capikit/kit/cmd/check-private` looks.
 - **Every text of the panel goes through `t()`**, with the three languages in
   `internal/ui/web/src/lib/i18n`. Its components are those of `.claude/skills/shadcn-svelte`.
 - **The docs move with the code**: `README.md` in its three languages, `docs/`, the help of the
@@ -114,7 +115,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/auth`, `crypto` | passwords, sessions and keys; the secrets under the master key |
 | `internal/events`, `imagepull` | the history of each resource |
 | `internal/drain`, `wallcron`, `signals` | stopping without cutting work; schedules; stop signals |
-| `internal/backup`, `update` | copies of the whole server; finding and installing releases |
+| `internal/backup`, `update` | copies of the whole server; whose releases these are (kit finds and installs them) |
 | `internal/templates`, `autodeploy` | the list of templates; the manifests folder |
 | `internal/service`, `deploy/` | the systemd service; `install.sh` and the example of settings |
 | `internal/ui/web` | the panel; its browser tests are in `e2e/` |

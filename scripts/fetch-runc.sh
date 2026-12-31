@@ -21,7 +21,7 @@ if [ "${1:-}" = --update ]; then
 fi
 version=$(cat VERSION)
 mkdir -p bin
-# Kept compressed (scripts/pack). What is inside must be the pinned version.
+# Kept compressed (cmd/pack of kit). What is inside must be the pinned version.
 packed() {
 	while read -r sum file; do
 		[ -f "bin/$file.gz" ] && [ ! -e "bin/$file" ] &&
@@ -38,4 +38,4 @@ done
 	echo "the runc binaries are not the ones in internal/runc/SHA256SUMS" >&2
 	exit 1
 }
-(cd ../.. && go run ./scripts/pack internal/runc/bin/runc.amd64 internal/runc/bin/runc.arm64)
+(cd ../.. && go run github.com/capikit/kit/cmd/pack internal/runc/bin/runc.amd64 internal/runc/bin/runc.arm64)

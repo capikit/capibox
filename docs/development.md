@@ -35,6 +35,7 @@ Containers go on running when the server stops. Delete the ones you made before 
 | A route of the API | The handler in `internal/api`, and its entry in `reference.go` with the access it needs |
 | A setting | `internal/config/schema.go`, then `go run . local config example > deploy/config.example.yaml` |
 | A table or a column | A new [migration](#the-database), and the type of the row in `internal/store` |
+| How a release is found, checked, installed or signed | [kit](https://github.com/capikit/kit), which other tools of the family use too. `internal/update` only says whose releases they are |
 | A screen | `internal/ui/web/src/routes`, its texts in three languages, and a line in `e2e/phone-targets.spec.ts` |
 | A message that people see | English in the code. When the panel shows it, its words in `said.json` |
 
@@ -163,7 +164,7 @@ What the code does:
 - [ ] Libraries: a new one has a permissive licence, is looked after, and has a fixed version. A download is checked by its sum.
 - [ ] Tests: a correction of security has one that fails without it.
 
-`scripts/check-private.sh origin/main HEAD` looks for addresses, keys and home folders in what a branch adds, and `scripts/check-private.sh all HEAD` in the whole history, before the first push of a repository. CI runs it, and gitleaks too. A line that has to stay ends with `private-check: ignore`.
+`go run github.com/capikit/kit/cmd/check-private origin/main HEAD` looks for addresses, keys and home folders in what a branch adds, and `go run github.com/capikit/kit/cmd/check-private all HEAD` in the whole history, before the first push of a repository. CI runs it, and gitleaks too. A line that has to stay ends with `private-check: ignore`.
 
 If something leaked, change the key or the password first. Taking it out of the code comes after, because copies of the repository already have it.
 
