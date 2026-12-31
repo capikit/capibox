@@ -93,7 +93,7 @@ type client struct {
 	puller *remote.Puller
 }
 
-// newClient's connections pass the outbound guard (internal/netguard): the
+// newClient's connections pass the outbound guard (capikit/netguard): the
 // registry, its token service (the realm a registry names) and the blob
 // redirects come from image references workspaces write, so a registry on
 // this machine or the LAN must be opened in outbound.allow.

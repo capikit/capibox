@@ -118,6 +118,7 @@ func fakeSetup(t *testing.T, hold bool, exits ...int) *fakeRig {
 	}
 	rig := &fakeRig{st: st, eng: &fakeEngine{exits: exits, ctrs: map[string]chan int{}}}
 	rig.r = New(st, rig.eng, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	endRuns(t, rig.r)
 	rig.rec = events.New(st, nil)
 	rig.r.UseEvents(rig.rec)
 	rig.r.after = func(d time.Duration) <-chan time.Time {
@@ -131,6 +132,28 @@ func fakeSetup(t *testing.T, hold bool, exits ...int) *fakeRig {
 		return c
 	}
 	return rig
+}
+
+// endRuns stops, as the test ends, the runs that r still has, and waits for
+// them: what they write down would come while the folder of the database is
+// being deleted. What was queued behind one starts, and is stopped too.
+func endRuns(t *testing.T, r *Runner) {
+	t.Cleanup(func() {
+		eventually(t, "the end of the runs", func() bool {
+			r.mu.Lock()
+			var all []*chain
+			for _, of := range r.chains {
+				for ch := range of {
+					all = append(all, ch)
+				}
+			}
+			r.mu.Unlock()
+			for _, ch := range all {
+				_ = r.stopChain(context.Background(), ch, stopByHand)
+			}
+			return len(all) == 0
+		})
+	})
 }
 
 func (g *fakeRig) job(t *testing.T, j domain.Job) domain.Job {

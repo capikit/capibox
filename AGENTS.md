@@ -111,7 +111,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/routing` | from an address to a container: domains, HTTPS, published ports, their log |
 | `internal/firewall`, `dnscert` | who may come in; HTTPS on a private network, proved through DNS |
 | `internal/crypto` | whose the sealed secrets are, and where the master key comes from |
-| `github.com/capikit/…` | what the tools share, each in a repository of its own: `release` (with `autoupdate` and `signing`), `auth` (passwords and keys), `vault` (sealed secrets), `netguard` (the way out), `docker` (its client), `wallcron` (schedules), `checks` (the commands of CI) |
+| `github.com/capikit/…` | what the tools share, each in a repository of its own: `release` (with `autoupdate` and `signing`), `auth` (passwords and keys), `vault` (sealed secrets), `netguard` (the way out), `containers` (the client of Docker), `wallcron` (schedules), `checks` (the commands of CI) |
 | `internal/events`, `imagepull` | the history of each resource |
 | `internal/drain`, `signals` | stopping without cutting work; stop signals |
 | `internal/backup`, `update` | copies of the whole server; whose releases these are (`release` finds and installs them) |

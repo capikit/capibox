@@ -16,6 +16,7 @@ func (g *fakeRig) back(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	r := New(g.st, g.eng, g.r.log)
+	endRuns(t, r)
 	r.UseEvents(g.rec)
 	r.after = g.r.after
 	g.r = r
