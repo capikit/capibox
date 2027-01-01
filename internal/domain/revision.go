@@ -117,6 +117,8 @@ type RolloutStatus struct {
 	// kept until the server stops.
 	Refused int      `json:"refused,omitempty"`
 	Lines   []string `json:"lines,omitempty"`
+	// Changed: somebody changed or applied the container after the refusal.
+	Changed bool `json:"-"`
 }
 
 // TemplateHash fingerprints what a container's replicas run: a change

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/capikit/capibox/internal/container/containertest"
+	"github.com/capikit/capibox/internal/orchestrator"
 )
 
 // An answer that takes long gives signs of life, and is still JSON.
@@ -74,6 +75,23 @@ func TestWaitForContainer(t *testing.T) {
 	}
 	if w := wait("good", `{}`); !w.Works || w.State != "ready" || w.Problem != "" {
 		t.Errorf("one that works: %+v", w)
+	}
+	// A version that was refused and undone before anybody waited for it.
+	crashes := orchestrator.CrashLoopRestarts
+	orchestrator.CrashLoopRestarts = 1
+	t.Cleanup(func() { orchestrator.CrashLoopRestarts = crashes })
+	if code, out, _ := doReq(t, "PATCH", at+"/good", admin, strings.NewReader(`{"command":["/bin/app","serve","nowhere"]}`)); code >= 300 {
+		t.Fatalf("change: %d %s", code, out)
+	}
+	for end := time.Now().Add(30 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+		if _, out, _ := doReq(t, "GET", at+"/good", admin, nil); strings.Contains(out, `"state":"rolled-back"`) {
+			break
+		} else if time.Now().After(end) {
+			t.Fatalf("it was not undone: %s", out)
+		}
+	}
+	if w := wait("good", `{}`); w.Works || !strings.Contains(w.Problem, "version 2 was refused") || !strings.Contains(w.Problem, "version 1 is back") {
+		t.Errorf("one that was undone: %+v", w)
 	}
 	if code, out := send("/good/actions/stop", `{}`); code >= 300 {
 		t.Fatalf("stop: %d %s", code, out)

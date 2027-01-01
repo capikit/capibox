@@ -450,6 +450,12 @@ func (m *Manager) write(ctx context.Context, ws string, ops desk.Ops, k resource
 			changes = append(changes, resource.Change{Field: "project", Before: cur.Project, After: next.Project})
 		}
 		if len(changes) == 0 {
+			if st, ok := statusOf(cur); ok && !opt.DryRun && st.Rollout != nil && st.Rollout.State == domain.RolloutRolledBack {
+				// What came back by itself is now what somebody wants.
+				if err := m.Store.TouchService(ctx, ws, next.Name); err != nil {
+					return Outcome{}, err
+				}
+			}
 			return desk.Done(k, next, ActUnchanged, nil, opt), nil
 		}
 	}
@@ -693,4 +699,13 @@ func (m *Manager) Export(ctx context.Context, ws, kind, name string) ([]byte, er
 		return nil, fmt.Errorf("%w: nothing to export", domain.ErrNotFound)
 	}
 	return resource.EncodeYAML(objs...)
+}
+
+// statusOf is what a container's status says of its copies and versions.
+func statusOf(o *resource.Object) (domain.ServiceStatus, bool) {
+	if o.Status == nil {
+		return domain.ServiceStatus{}, false
+	}
+	st, ok := o.Status.Details.(domain.ServiceStatus)
+	return st, ok
 }

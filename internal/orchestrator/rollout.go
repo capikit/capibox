@@ -42,6 +42,7 @@ type rollout struct {
 	bestReady    int
 	restarts0    int // the service's restart count when the rollout started
 	refused      int // of an automatic rollback: the revision given up on
+	refusedAt    time.Time
 	// deciding: given up on a moment ago, while the version before is
 	// brought back. Nobody hears of the refusal before it is known whether
 	// one was.
@@ -94,6 +95,12 @@ func (o *Orchestrator) checkRollout(ctx context.Context, st *state, observed boo
 			if rev.State != "" {
 				ro.state = rev.State
 			}
+			switch {
+			case ro.state == domain.RolloutFailed:
+				ro.refusedAt = rev.UpdatedAt
+			case ro.source == domain.RevisionAutoRollback:
+				ro.refusedAt = rev.CreatedAt
+			}
 		}
 	}
 	desired := svc.Replicas
@@ -135,6 +142,9 @@ func (o *Orchestrator) checkRollout(ctx context.Context, st *state, observed boo
 	case time.Since(ro.progressAt) > svc.Deadline():
 		ro.state, failed = domain.RolloutFailed, true
 		ro.reason = fmt.Sprintf("version %d: no copy became ready within %s", ro.revision, svc.Deadline())
+	}
+	if failed {
+		ro.refusedAt = time.Now()
 	}
 	if failed && lastError != "" {
 		ro.reason += ": " + strings.TrimSuffix(lastError, "; see the logs")
@@ -246,6 +256,7 @@ func rolloutStatus(st *state, svc domain.Service) *domain.RolloutStatus {
 	} else if ro.source == domain.RevisionAutoRollback {
 		out.State, out.RestoredFrom, out.Refused = domain.RolloutRolledBack, ro.restoredFrom, ro.refused
 	}
+	out.Changed = out.Refused != 0 && svc.UpdatedAt.After(ro.refusedAt)
 	if out.Refused != 0 && out.Refused == st.words.revision {
 		out.Lines = st.words.lines
 	}

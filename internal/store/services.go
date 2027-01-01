@@ -99,6 +99,13 @@ func (s *Store) SaveService(ctx context.Context, svc domain.Service) (domain.Ser
 	return out, changed, err
 }
 
+// TouchService notes that somebody applied a service as it already was.
+func (s *Store) TouchService(ctx context.Context, workspaceID, name string) error {
+	_, err := s.db.NewUpdate().Model((*serviceRow)(nil)).Set("updated_at = ?", now()).
+		Where("workspace_id = ? AND name = ?", workspaceID, name).Exec(ctx)
+	return err
+}
+
 // Services lists services: one workspace (or all when empty), optionally one project.
 func (s *Store) Services(ctx context.Context, workspaceID, projectID string) ([]domain.Service, error) {
 	var rows []serviceRow

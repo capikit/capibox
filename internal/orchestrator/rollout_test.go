@@ -119,6 +119,8 @@ func TestRolloutDeadlineRollsBack(t *testing.T) {
 		t.Fatalf("containers: %+v", list)
 	}
 
+	lasts(t, o, cur)
+
 	revs, err := st.ServiceRevisions(ctx, cur.ID)
 	if err != nil {
 		t.Fatal(err)
@@ -182,8 +184,43 @@ func TestRolloutCrashLoop(t *testing.T) {
 		t.Fatalf("revision 2: %+v", r)
 	}
 	time.Sleep(time.Second)
+	lasts(t, o, cur)
 	if again, _ := rolloutOf(t, o, "api"); again.Revision != 2 {
 		t.Fatalf("rolled back with auto_rollback off: %d", again.Revision)
+	}
+}
+
+// lasts sees that a refusal is news until somebody changes the container,
+// also when the server was started again in between.
+func lasts(t *testing.T, o *Orchestrator, svc domain.Service) {
+	t.Helper()
+	_, before := rolloutOf(t, o, svc.Name)
+	if before.Changed {
+		t.Errorf("nobody changed it: %+v", before)
+	}
+	o.mu.Lock()
+	o.svcs[svc.ID].rollout = rollout{} // what a server that starts knows
+	o.mu.Unlock()
+	o.Kick()
+	var ro *domain.RolloutStatus
+	waitFor(t, "the refusal to be read again", func() bool {
+		_, ro = rolloutOf(t, o, svc.Name)
+		return ro != nil && ro.Refused != 0
+	})
+	if ro.Changed || ro.Refused != before.Refused {
+		t.Errorf("after a start: %+v, was %+v", ro, before)
+	}
+	svc.Replicas++
+	if _, _, err := o.Apply(context.Background(), svc); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, "the change to count", func() bool {
+		_, ro := rolloutOf(t, o, svc.Name)
+		return ro != nil && ro.Refused == before.Refused && ro.Changed
+	})
+	svc.Replicas--
+	if _, _, err := o.Apply(context.Background(), svc); err != nil {
+		t.Fatal(err)
 	}
 }
 
