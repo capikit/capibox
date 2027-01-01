@@ -76,14 +76,13 @@ func withLines(text string, lines []string) error {
 // settleEvery is how often Settle looks.
 const settleEvery = 500 * time.Millisecond
 
-// Settle waits until a container that was just restarted, turned on or
-// rolled back settles: its version works in all its copies, or it is off,
-// asleep or done. One that is refused, or does not work, is an error that
-// says why.
+// Settle waits until a container settles: its version works in all its
+// copies, or it is off, asleep or done. One that is refused, or does not
+// work, is an error that says why. That a version was refused is said also
+// to who asks later, until somebody changes the container.
 func (m *Manager) Settle(ctx context.Context, ws, name string) (resource.Object, error) {
 	began := time.Now()
 	var first domain.ServiceStatus
-	since := 0 // a version refused before this one is old news
 	for look := 0; ; look++ {
 		o, err := m.Get(ctx, ws, "container", name)
 		if err != nil {
@@ -95,12 +94,9 @@ func (m *Manager) Settle(ctx context.Context, ws, name string) (resource.Object,
 			ro = *st.Rollout
 		}
 		if look == 0 {
-			first, since = st, ro.Revision
-			if ro.State == domain.RolloutFailed {
-				since++
-			}
+			first = st
 		}
-		if ro.Refused != 0 && ro.Refused >= since {
+		if ro.Refused != 0 && !ro.Changed {
 			return o, refusedIn(&ro).err(name)
 		}
 		switch {

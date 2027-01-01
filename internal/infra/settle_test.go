@@ -61,10 +61,25 @@ func TestSettle(t *testing.T) {
 
 	broken := map[string]any{"command": []any{"/bin/app", "serve", "nowhere"}}
 	change(broken)
-	refused("a broken version", `container "api": version 3 was refused: the program ended (exit code 2): `, "(version 2 is back in its place)", "\n", "nowhere")
+	undone := []string{`container "api": version 3 was refused: the program ended (exit code 2): `, "(version 2 is back in its place)", "\n", "nowhere"}
+	refused("a broken version", undone...)
 
-	// The version before works, and is told apart from the one refused.
-	works("the version before") // what was refused is old news
+	// Whoever asks only when it was undone already hears the same, until the
+	// container changes again.
+	waitFor(t, "the version before to be back", 20*time.Second, func() bool {
+		o, _ := m.Get(ctx, "ws", "container", "api")
+		return o.Status.State == resource.StateReady && o.Status.Details.(domain.ServiceStatus).Rollout.State == domain.RolloutRolledBack
+	})
+	refused("asked late", undone...)
+	if _, err := m.Apply(ctx, "ws", []resource.Object{objOf("container", "api", broken)}, Opts{DryRun: true}); err != nil {
+		t.Fatal(err)
+	}
+	refused("after only looking at what would change", undone...)
+	api.Spec["command"] = []any{"/bin/app", "serve", "8080"}
+	if out, err := m.Apply(ctx, "ws", []resource.Object{api}, Opts{}); err != nil || out[0].Action != ActUnchanged {
+		t.Fatalf("the file of the version before: %+v %v", out, err)
+	}
+	works("the version before, applied again")
 	var w Why
 	waitFor(t, "the version before to answer", 20*time.Second, func() bool {
 		w, _ = m.Why(ctx, "ws", "container", "api")

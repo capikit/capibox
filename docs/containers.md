@@ -109,7 +109,7 @@ capibox container edit site --copies 3
 
 New copies start first, and the old ones leave when the new ones are ready, so visitors notice nothing. A program that cannot run twice at once, like a database, needs `strategy: recreate`, which stops the old copy first. The templates already have it.
 
-When the new version keeps ending, or no copy of it is ready within 10 minutes, the last version that worked comes back by itself. In a script, `capibox container wait site` waits for the new version to work in all its copies. If it does not, the command ends with an error and says why.
+When the new version keeps ending, or no copy of it is ready within 10 minutes, the last version that worked comes back by itself. In a script, `capibox container wait site` waits for the new version to work in all its copies. If it does not, the command ends with an error and says why. It may be asked late: the refusal is said until you change the container or apply a file to it again.
 
 To go back by hand:
 
