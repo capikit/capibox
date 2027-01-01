@@ -99,7 +99,7 @@ part panel "make web" bun
 wait
 case "$ran" in *panel*) if failed panel; then end; fi ;; esac
 
-part vet 'go vet ./... && test -z "$(gofmt -l . | tee /dev/stderr)" && go run ./scripts/templates check &&
+part vet 'go vet ./... && test -z "$(gofmt -l . | tee /dev/stderr)" && go run ./tools/templates check &&
 	for f in scripts/*.sh deploy/*.sh; do sh -n "$f" || exit 1; done &&
 	if command -v shellcheck >/dev/null; then shellcheck -S warning deploy/install.sh; else echo "shellcheck is not here: CI runs it"; fi'
 part go 'go test -coverpkg=./... -coverprofile="$OUT/cover.out" ./...'

@@ -50,7 +50,7 @@ endif
 
 # After changing a template: gives their list its next number.
 templates:
-	go run ./scripts/templates note
+	go run ./tools/templates note
 
 # Signs and publishes the list of templates of main (only who has the release key).
 sign-templates:

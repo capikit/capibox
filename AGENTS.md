@@ -119,6 +119,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/service`, `deploy/` | the systemd service; `install.sh` and the example of settings |
 | `internal/ui/web` | the panel; its browser tests are in `e2e/` |
 | `templates/`, `brand/` | the official templates, outside the binary; the pictures of the mascot |
+| `tools/templates` | gives the list of templates its number, and packs it to be signed |
 | `tools/release` | the command that makes the release key, and signs releases and the list of templates |
 | `scripts/`, `.github/` | what the Makefile and CI run |
 

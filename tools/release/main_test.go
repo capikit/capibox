@@ -131,7 +131,8 @@ func TestTemplatesFirst(t *testing.T) {
 		{`{"serial": 2}`, "", gives(signed(t, key, list(2)))},
 		{`{"serial": 2}`, "", gives(signed(t, key, list(3)))},
 		{`{"serial": 2}`, first, gives(signed(t, key, list(1)))},
-		{`{"serial": 2}`, first, gives(signed(t, other, list(2)))},
+		{`{"serial": 2}`, "key of this source", gives(signed(t, other, list(3)))},
+		{`{"serial": 2}`, first, gives(signed(t, other, list(3)))},
 		{`{"serial": 2}`, first, gives([]byte("nonsense"))},
 		{`{"serial": 2}`, first, gives(nil)},
 		{`{"serial": 2}`, "no network", offline},
@@ -169,6 +170,18 @@ func TestListTemplates(t *testing.T) {
 	}
 	if list, said, err := listTemplates(t.Context(), t.TempDir(), run, gives(now)); list != nil || err != nil || !strings.Contains(said, "published already") {
 		t.Errorf("again: %d bytes, %q %v", len(list), said, err)
+	}
+	_, other, err := minisign.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	theirs, err := signTemplates(list, other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if list, said, err := listTemplates(t.Context(), t.TempDir(), run, gives(theirs)); list == nil || err != nil ||
+		!strings.Contains(said, "takes its place.\nList ") || !strings.Contains(said, "\nNew: mariadb, mysql, postgres") {
+		t.Errorf("signed with another key: %d bytes, %q %v", len(list), said, err)
 	}
 	broken := func(context.Context, ...string) (string, error) { return "", errors.New("run make templates") }
 	if _, _, err := listTemplates(t.Context(), t.TempDir(), broken, gives(nil)); err == nil {
