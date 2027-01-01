@@ -2,7 +2,7 @@ WEB     := internal/ui/web
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -s -w -X github.com/capikit/capibox/internal/app.Version=$(VERSION)
 
-.PHONY: build web runc backend release sign-release templates sign-templates dev dev-web test cover cover-init limits race e2e check
+.PHONY: build web runc backend release new-key sign-release templates sign-templates dev dev-web test cover cover-init limits race e2e check
 
 build: web backend ## the panel, then the single binary in dist/capibox
 
@@ -34,9 +34,19 @@ release: runc
 		(cd dist/release && sha256sum $$name >> SHA256SUMS); \
 	done
 
-# Signs a published release after building the same files here (only who has the release key).
+# Makes the key that signs the releases, only once.
+new-key:
+	@go run ./tools/release new-key
+
+# Signs a published release after building the same files here (only who has the
+# release key): make sign-release VERSION=v1.2.3. The version is said by who
+# signs, and is never the one that git describes.
 sign-release:
-	scripts/sign-release.sh $(VERSION)
+ifeq ($(origin VERSION),file)
+	@echo 'Say which version to sign: make sign-release VERSION=v1.2.3' >&2; exit 1
+else
+	@go run ./tools/release sign '$(VERSION)'
+endif
 
 # After changing a template: gives their list its next number.
 templates:
@@ -44,7 +54,7 @@ templates:
 
 # Signs and publishes the list of templates of main (only who has the release key).
 sign-templates:
-	scripts/sign-templates.sh
+	@go run ./tools/release templates
 
 dev: ## the server on :7171 (`make dev-web` in another terminal reloads the panel as it changes, on :5173)
 	@test -n "$$CAPIBOX_MASTER_KEY$$CAPIBOX_MASTER_KEY_FILE" || { echo "Set CAPIBOX_MASTER_KEY first (generate one with: go run . local keygen)"; exit 1; }

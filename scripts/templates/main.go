@@ -29,7 +29,7 @@ import (
 const (
 	// recordFile, beside the templates, says which list they are.
 	recordFile = "published.json"
-	// listFile is the list before it is signed (scripts/release-sign).
+	// listFile is the list before it is signed (tools/release).
 	listFile = "templates.json"
 )
 

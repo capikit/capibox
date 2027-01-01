@@ -85,7 +85,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | run all that CI runs | `scripts/battery.sh OUT` |
 | note a changed template | `make templates` |
 | build the files of a release | `make web release` |
-| sign, with the release key | `make sign-templates`, then `make sign-release VERSION=v1.2.3` |
+| sign, with the release key (`make new-key` makes it, once) | `make sign-templates`, then `make sign-release VERSION=v1.2.3` |
 
 ## Where things are
 
@@ -119,6 +119,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/service`, `deploy/` | the systemd service; `install.sh` and the example of settings |
 | `internal/ui/web` | the panel; its browser tests are in `e2e/` |
 | `templates/`, `brand/` | the official templates, outside the binary; the pictures of the mascot |
+| `tools/release` | the command that makes the release key, and signs releases and the list of templates |
 | `scripts/`, `.github/` | what the Makefile and CI run |
 
 ## Read next

@@ -178,9 +178,11 @@ CI runs what the change needs. When only the docs change, it runs the tests that
 
 A release is a pull request that only raises `VERSION`. After the merge GitHub builds it and publishes a pre-release, which no server takes yet. Who has the release key then runs, on their own computer:
 
-1. `make sign-templates`, when the list of templates changed. It signs the list and publishes it, and servers take it within 12 hours. The next step refuses to go on without it.
-2. `make sign-release VERSION=v1.2.3`. It asks for the password of the key, builds the same files, compares them with the published ones, signs their sums and marks the release as the latest.
+1. `make sign-templates`, when the list of templates changed. It shows what changes, asks for the password of the key, signs the list of `main` and publishes it. Servers take it within 12 hours. The next step refuses to go on without it.
+2. `make sign-release VERSION=v1.2.3`. It asks for the password first, and then nobody has to wait: it builds the same files, compares them with the published ones, signs their sums and marks the release as the latest. A version whose tag is not in `main` is refused.
 
-Servers and the installer take only what is signed. The key is in `~/.config/capikit/release.key`, or in the file that `CAPIKIT_RELEASE_KEY` names, and serves the whole family. `go run ./scripts/release-sign new` makes one. Keep a copy of it and of its password: without them, each server has to be updated by hand.
+Servers and the installer take only what is signed. The key is in `~/.config/capikit/release.key`, or in the file that `CAPIKIT_RELEASE_KEY` names, and serves the whole family. Keep a copy of it and of its password: without them, each server has to be updated by hand.
+
+`make new-key` makes the key, only when there is none, and writes its public half in `internal/update/release.pub`, `deploy/install.sh` and `SECURITY.md`. `tools/release` says what is signed, and [release](https://github.com/capikit/release) does the work.
 
 A new version of runc comes as a pull request of Dependabot. Run `scripts/fetch-runc.sh --update`, which checks the sums against the keys of its maintainers, then the tests, and commit both files.
