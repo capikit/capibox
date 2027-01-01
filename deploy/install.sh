@@ -29,7 +29,7 @@ REPO="${CAPIBOX_REPO:-capikit/capibox}"
 DOWNLOAD_URL="${CAPIBOX_DOWNLOAD_URL:-https://github.com}"
 # The minisign key the releases are signed with (internal/update/release.pub). A
 # repository of your own signs with its own key.
-PUBLIC_KEY="${CAPIBOX_PUBLIC_KEY:-RWTq4pouwluAr/XxGD9aylFuX3JR556oisB32km/Cxax5eQhDFwOqbat}"
+PUBLIC_KEY="${CAPIBOX_PUBLIC_KEY:-RWSqhnXVCCX1cn5zI4q7JIpBiAPRKqddVICsxmlEqbfqEPQMwi1Ehhx+}"
 UNIT=/etc/systemd/system/capibox.service
 # Reads 1 where only listed programs may run containers.
 USERNS="${CAPIBOX_USERNS:-/proc/sys/kernel/apparmor_restrict_unprivileged_userns}"
@@ -128,6 +128,12 @@ check_signature() {
 	say "Signature checked: $comment"
 }
 
+# none_yet: the page of the releases answers, and none of them is the latest. One
+# that waits for its signature is not.
+none_yet() {
+	fetch "$DOWNLOAD_URL/$REPO/releases" "$TMP/page" 2>/dev/null && ! fetch "$base/SHA256SUMS" "$TMP/SHA256SUMS" 2>/dev/null
+}
+
 # download_release fetches the binary for this machine and checks its SHA-256
 # against the release's SHA256SUMS, and who signed them. Sets BINARY.
 download_release() {
@@ -144,7 +150,13 @@ download_release() {
 	fi
 	TMP="$(mktemp -d)"
 	say "Downloading $asset ($VERSION) from $DOWNLOAD_URL/$REPO"
-	fetch "$base/$asset" "$TMP/$asset" || die "could not download $base/$asset"
+	if ! fetch "$base/$asset" "$TMP/$asset" 2>"$TMP/problem"; then
+		if [ "$VERSION" = latest ] && none_yet; then
+			die "there is no signed release of capibox yet, so nothing was installed; they will be at $DOWNLOAD_URL/$REPO/releases"
+		fi
+		cat "$TMP/problem" >&2
+		die "could not download $base/$asset"
+	fi
 	fetch "$base/SHA256SUMS" "$TMP/SHA256SUMS" || die "could not download $base/SHA256SUMS"
 	[ "$SKIP_SIGNATURE" -eq 1 ] || check_signature "$base"
 	want="$(awk -v a="$asset" '{ f = $2; sub(/^\*/, "", f); if (f == a) print $1 }' "$TMP/SHA256SUMS")"
