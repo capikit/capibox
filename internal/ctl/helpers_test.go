@@ -38,13 +38,23 @@ func scratch(t *testing.T) string {
 // run executes capibox ARGS and returns standard output and standard error.
 func run(t *testing.T, args ...string) (out, errOut string, err error) {
 	t.Helper()
+	return runHeard(t, io.Discard, args...)
+}
+
+// runHeard is run for who has to know at once what the command says on
+// standard error: heard gets it too.
+func runHeard(t *testing.T, heard io.Writer, args ...string) (out, errOut string, err error) {
+	t.Helper()
 	root := &cobra.Command{Use: "capibox", SilenceErrors: true, SilenceUsage: true,
 		PersistentPreRun: func(cmd *cobra.Command, _ []string) { Begin(cmd) }}
 	GlobalFlags(root)
 	root.AddGroup(HelpGroups()...)
 	root.AddCommand(Commands(nil)...)
 	root.SetArgs(args)
-	out, errOut = captured(t, func() { err = root.Execute() })
+	out, errOut = captured(t, func() {
+		stderr = io.MultiWriter(stderr, heard)
+		err = root.Execute()
+	})
 	return out, errOut, err
 }
 

@@ -13,7 +13,6 @@ import (
 	"slices"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/coder/websocket"
 
@@ -396,38 +395,38 @@ func TestPortForward(t *testing.T) {
 		}
 		conn.Close(websocket.StatusNormalClosure, "")
 	})
-	// A port that is free now.
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	here := ln.Addr().String()
-	ln.Close()
-	_, port, _ := net.SplitHostPort(here)
-
+	// The command takes a port that is free, and says which.
+	heard, says := io.Pipe()
+	done := make(chan struct{})
 	go func() {
+		defer close(done)
+		said := bufio.NewReader(heard)
+		line, err := said.ReadString('\n')
+		if err != nil {
+			return // it ended before
+		}
+		go io.Copy(io.Discard, said)
 		defer func() { // what Ctrl+C does
 			me, _ := os.FindProcess(os.Getpid())
 			_ = me.Signal(os.Interrupt)
 		}()
-		for range 200 {
-			conn, err := net.Dial("tcp", here)
-			if err != nil {
-				time.Sleep(10 * time.Millisecond)
-				continue
-			}
-			defer conn.Close()
-			_, _ = io.WriteString(conn, "hello\n")
-			if answer, err := bufio.NewReader(conn).ReadString('\n'); answer != "echo hello\n" {
-				t.Errorf("through the port: %q %v", answer, err)
-			}
+		here, _, _ := strings.Cut(strings.TrimPrefix(line, "Forwarding "), " ")
+		conn, err := net.Dial("tcp", here)
+		if err != nil {
+			t.Errorf("it said %q: %v", line, err)
 			return
 		}
-		t.Error("the port was not opened")
+		defer conn.Close()
+		_, _ = io.WriteString(conn, "hello\n")
+		if answer, err := bufio.NewReader(conn).ReadString('\n'); answer != "echo hello\n" {
+			t.Errorf("through the port: %q %v", answer, err)
+		}
 	}()
-	if _, _, err := run(t, "container", "port-forward", "api", port+":8080"); err != nil {
+	if _, _, err := runHeard(t, says, "container", "port-forward", "api", "0:8080"); err != nil {
 		t.Errorf("ended with %v", err)
 	}
+	says.Close()
+	<-done
 	select {
 	case got := <-asked:
 		if !strings.HasSuffix(got, "/infra/container/api/port-forward?port=8080") {

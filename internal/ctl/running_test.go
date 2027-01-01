@@ -135,9 +135,11 @@ func TestEventsWatch(t *testing.T) {
 				t.Errorf("since %v, %v", since, err)
 			}
 			_, _ = fmt.Fprintf(w, `[{"kind":"image","objectName":"nginx:1.27","type":"normal","reason":"Pulled","message":"pulled","count":1,"firstSeen":%q,"lastSeen":%q}]`, before(0), before(0))
-		default:
+		case 3: // once: after the command ended, it would end the tests
 			me, _ := os.FindProcess(os.Getpid())
 			_ = me.Signal(os.Interrupt)
+			_, _ = io.WriteString(w, "[]")
+		default:
 			_, _ = io.WriteString(w, "[]")
 		}
 	})
