@@ -71,8 +71,11 @@ type (
 	getter func(ctx context.Context, tag, name string) ([]byte, error)
 )
 
-// published is the list that servers find now. One that the key of the program
-// did not sign counts as none, because no server takes it.
+// errOther is a list that is there and that no server takes, because the key of
+// the program did not sign it.
+var errOther = errors.New("the published list is not signed with the key of this source")
+
+// published is the list that servers find now, empty when there is none yet.
 func published(ctx context.Context, get getter) (templates.List, error) {
 	b, err := get(ctx, tag, templates.ListFile)
 	if errors.Is(err, release.ErrMissing) {
@@ -87,7 +90,7 @@ func published(ctx context.Context, get getter) (templates.List, error) {
 	}
 	l, err := templates.Open(key, b)
 	if err != nil {
-		return templates.List{}, nil
+		return templates.List{}, fmt.Errorf("%w: %w", errOther, err)
 	}
 	return l, nil
 }
@@ -107,6 +110,9 @@ func templatesFirst(ctx context.Context, dir string, get getter) error {
 		return errors.New("its list of templates has no number")
 	}
 	have, err := published(ctx, get)
+	if errors.Is(err, errOther) {
+		return fmt.Errorf("%w: run make sign-templates first", err)
+	}
 	if err != nil {
 		return err
 	}
@@ -116,11 +122,11 @@ func templatesFirst(ctx context.Context, dir string, get getter) error {
 	return nil
 }
 
-// listTemplates has scripts/templates pack the list in out, which also sees
+// listTemplates has tools/templates pack the list in out, which also sees
 // that it was noted and that a server takes it. There is none when it is
 // published already.
 func listTemplates(ctx context.Context, out string, run runner, get getter) ([]byte, string, error) {
-	if _, err := run(ctx, "go", "run", "./scripts/templates", "pack", out); err != nil {
+	if _, err := run(ctx, "go", "run", "./tools/templates", "pack", out); err != nil {
 		return nil, "", err
 	}
 	list, err := os.ReadFile(filepath.Join(out, "templates.json"))
@@ -132,6 +138,9 @@ func listTemplates(ctx context.Context, out string, run runner, get getter) ([]b
 		return nil, "", err
 	}
 	have, err := published(ctx, get)
+	if errors.Is(err, errOther) { // the key is another since then
+		return list, fmt.Sprintf("The published list is not signed with the key of this source: list %d takes its place.\n", l.Serial) + changes(have, l), nil
+	}
 	if err != nil {
 		return nil, "", err
 	}
@@ -170,7 +179,7 @@ func changes(old, l templates.List) string {
 	return said
 }
 
-// signTemplates signs a list that scripts/templates packed.
+// signTemplates signs a list that tools/templates packed.
 func signTemplates(list []byte, key minisign.PrivateKey) ([]byte, error) {
 	var l templates.List
 	if err := json.Unmarshal(list, &l); err != nil {

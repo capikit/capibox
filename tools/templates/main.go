@@ -1,9 +1,9 @@
 // Command templates prepares the templates of the folder templates/ to be
 // published as one list, which servers download.
 //
-//	go run ./scripts/templates note       # after changing one: gives the list its next number
-//	go run ./scripts/templates check      # fails when one changed and note was not run
-//	go run ./scripts/templates pack DIR   # writes DIR/templates.json, the list to be signed
+//	go run ./tools/templates note       # after changing one: gives the list its next number
+//	go run ./tools/templates check      # fails when one changed and note was not run
+//	go run ./tools/templates pack DIR   # writes DIR/templates.json, the list to be signed
 package main
 
 import (
