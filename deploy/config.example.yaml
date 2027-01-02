@@ -136,9 +136,9 @@ legal:
   # where users write about their data or the terms: an e-mail address or a page
   contact: ""
 
-# Outbound connections the server itself makes to addresses people choose (addresses lists, domains that lead outside, checks). Loopback, link-local (cloud metadata) and multicast addresses are refused unless listed in allow, private ranges unless allow_private is on; see docs/settings.md
+# Outbound connections the server itself makes to addresses people choose (addresses lists, domains that lead outside, checks). Loopback, link-local, cloud metadata and multicast addresses are refused unless listed in allow, private ranges unless allow_private is on; see docs/settings.md
 outbound:
-  # let outbound connections reach private ranges (10/8, 172.16/12, 192.168/16, fc00::/7, 100.64/10): servers on the LAN
+  # let outbound connections reach private ranges (10/8, 172.16/12, 192.168/16, fc00::/7, 100.64/10): servers on the LAN, never the metadata of a cloud
   allow_private: false
   # CIDR ranges, addresses or host names always allowed, even loopback, e.g. [192.168.1.20] for a machine on the LAN
   allow: []

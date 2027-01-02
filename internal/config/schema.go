@@ -41,7 +41,7 @@ var sections = []struct{ prefix, title string }{
 	{"manifests", "A folder of YAML files (containers, domains and every other kind) applied automatically when they change"},
 	{"backup", "Backups of the whole server (database, volumes, certificates, images built here) on a schedule; restore with capibox local restore"},
 	{"legal", "Who runs this server, shown in its terms of use and privacy notice (the pages at /legal/terms and /legal/privacy)"},
-	{"outbound", "Outbound connections the server itself makes to addresses people choose (addresses lists, domains that lead outside, checks). Loopback, link-local (cloud metadata) and multicast addresses are refused unless listed in allow, private ranges unless allow_private is on; see docs/settings.md"},
+	{"outbound", "Outbound connections the server itself makes to addresses people choose (addresses lists, domains that lead outside, checks). Loopback, link-local, cloud metadata and multicast addresses are refused unless listed in allow, private ranges unless allow_private is on; see docs/settings.md"},
 	{"update", "New releases, looked up on GitHub twice a day; an administrator approves each update in Settings, or lets them install at a time of day (update.auto)"},
 }
 
@@ -104,7 +104,7 @@ var Keys = []Key{
 	{Name: "legal.contact", Default: "", Help: "where users write about their data or the terms: an e-mail address or a page"},
 	{Name: "mcp.allowed_origins", Default: []string{}, Help: "browser origins allowed to call /api/v1/mcp (empty: none; agents send no Origin)"},
 
-	{Name: "outbound.allow_private", Default: false, Help: "let outbound connections reach private ranges (10/8, 172.16/12, 192.168/16, fc00::/7, 100.64/10): servers on the LAN"},
+	{Name: "outbound.allow_private", Default: false, Help: "let outbound connections reach private ranges (10/8, 172.16/12, 192.168/16, fc00::/7, 100.64/10): servers on the LAN, never the metadata of a cloud"},
 	{Name: "outbound.allow", Default: []string{}, Help: "CIDR ranges, addresses or host names always allowed, even loopback, e.g. [192.168.1.20] for a machine on the LAN", Kind: "netlist"},
 
 	{Name: "update.check", Default: true, Help: "look up new releases"},

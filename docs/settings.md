@@ -78,7 +78,7 @@ outbound:
 | Setting | Default | What it opens |
 |---|---|---|
 | `outbound.allow` | none | The addresses, ranges or names you list |
-| `outbound.allow_private` | `false` | With `true`, the whole private network |
+| `outbound.allow_private` | `false` | With `true`, the whole private network, except the metadata service of a cloud |
 
 ## Backups, updates and files
 
